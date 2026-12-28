@@ -65,6 +65,13 @@ export function CareersPage() {
           summary,
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setError(
+          `Please send your resume directly to ${COMPANY_INFO.emails.hr} or call ${COMPANY_INFO.phone}.`
+        );
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Please check the required application fields.');
@@ -79,7 +86,7 @@ export function CareersPage() {
         setSummary('');
       }
     } catch {
-      setError('Network error. You can also send your resume directly to hr@riventaseeds.com.');
+      setError(`Network error. You can send your resume directly to ${COMPANY_INFO.emails.hr}.`);
     } finally {
       setSubmitting(false);
     }
@@ -88,8 +95,8 @@ export function CareersPage() {
   return (
     <>
       <SEOHead
-        title="Careers — Work at Riventa Seeds | Reddy Crop Science Pvt Ltd"
-        description="Build a meaningful agricultural career or internship with Riventa Seeds (Reddy Crop Science Pvt Ltd) across Market Development, Agronomy, Seed Quality, and Operations."
+        title="Careers — Work at Riventa Seeds"
+        description="Build a meaningful agricultural career or internship with Riventa Seeds across Market Development, Agronomy, Seed Quality, and Operations."
         canonicalPath="/careers"
       />
 
@@ -105,7 +112,7 @@ export function CareersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center space-y-5">
               <p className="text-sm font-semibold text-[#16A34A]">
-                Careers at {COMPANY_INFO.parentCompany}
+                Careers at {COMPANY_INFO.brandName}
               </p>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#202124] leading-[1.08]">
                 Build work that directly strengthens Indian agriculture
@@ -215,9 +222,9 @@ export function CareersPage() {
                     Application recorded — Reference {referenceId}
                   </div>
                   <p className="text-[#064E3B]/80 mt-1">
-                    Thank you for applying to Reddy Crop Science Pvt Ltd. You may also attach a
-                    detailed CV referencing <span className="font-mono">{referenceId}</span> by
-                    emailing <span className="font-medium">{COMPANY_INFO.emails.hr}</span>.
+                    Thank you for applying to Riventa Seeds. You may also attach a detailed CV
+                    referencing <span className="font-mono">{referenceId}</span> by emailing{' '}
+                    <span className="font-medium">{COMPANY_INFO.emails.hr}</span>.
                   </p>
                 </div>
               </div>

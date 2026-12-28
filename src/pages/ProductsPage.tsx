@@ -16,6 +16,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { ProductPackStage } from '../components/ProductPackStage';
 import { COMPANY_INFO, MEDIA_ASSETS } from '../data/company';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import {
   CROP_CATEGORIES,
   PRODUCTS,
@@ -183,7 +184,7 @@ export function ProductsPage() {
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
-                href={MEDIA_ASSETS.brochurePdf}
+                href={resolveAssetUrl(MEDIA_ASSETS.brochurePdf)}
                 download="Riventa_Seeds_Product_Brochure.pdf"
                 className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#064E3B] bg-white hover:bg-[#EAF7EE] rounded-xl shadow-sm transition-colors whitespace-nowrap"
               >
@@ -196,7 +197,7 @@ export function ProductsPage() {
       </section>
 
       {/* CROP CATEGORY NAVIGATION STRIP */}
-      <section className="bg-white border-b border-[#E5E7EB] sticky top-[72px] z-30">
+      <section className="bg-white border-b border-[#E5E7EB] sticky top-20 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2 min-w-max">
             <button
@@ -253,11 +254,11 @@ export function ProductsPage() {
                   Cotton Seed Solutions Tailored for Regional Belts
                 </h2>
                 <p className="text-base text-[#4B5563] leading-relaxed">
-                  Cotton is an active field-crop vertical of Riventa Seeds (Reddy Crop Science Pvt
-                  Ltd), focused on adaptability across Indian agro-climatic zones. Because seasonal
-                  cotton hybrid recommendations and technical datasheets vary by state approval and
-                  sowing region, individual cotton variety specifications are shared directly by our
-                  regional sales and agronomy desk.
+                  Cotton is an active field-crop vertical of Riventa Seeds, focused on adaptability
+                  across Indian agro-climatic zones. Because seasonal cotton hybrid recommendations
+                  and technical datasheets vary by state approval and sowing region, individual
+                  cotton variety specifications are shared directly by our regional sales and
+                  agronomy desk.
                 </p>
                 <div className="pt-2 flex flex-wrap items-center gap-4">
                   <Link

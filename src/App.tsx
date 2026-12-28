@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
@@ -12,12 +12,18 @@ import { GalleryPage } from './pages/GalleryPage';
 import { CareersPage } from './pages/CareersPage';
 import { KnowledgeCentrePage } from './pages/KnowledgeCentrePage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { CropCalendarPage } from './pages/CropCalendarPage';
+import { KrynovexPage } from './pages/KrynovexPage';
+import { RegionalGuidePage } from './pages/RegionalGuidePage';
 import { ContactPage } from './pages/ContactPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { isStaticSubpathHost } from './utils/assetUrl';
 
 export default function App() {
+  const RouterComponent = isStaticSubpathHost() ? HashRouter : BrowserRouter;
+
   return (
-    <BrowserRouter>
+    <RouterComponent>
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -27,6 +33,9 @@ export default function App() {
           <Route path="/products/:categorySlug" element={<ProductsPage />} />
           <Route path="/products/:categorySlug/:productSlug" element={<ProductDetailPage />} />
           <Route path="/research-and-development" element={<ResearchPage />} />
+          <Route path="/krynovex-seed-technology" element={<KrynovexPage />} />
+          <Route path="/crop-calendar" element={<CropCalendarPage />} />
+          <Route path="/seed-guide" element={<RegionalGuidePage />} />
           <Route path="/farmer-support" element={<FarmerSupportPage />} />
           <Route path="/dealership" element={<DealershipPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
@@ -37,6 +46,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
-    </BrowserRouter>
+    </RouterComponent>
   );
 }

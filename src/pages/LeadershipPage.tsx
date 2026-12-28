@@ -16,7 +16,7 @@ export function LeadershipPage() {
     image: MEDIA_ASSETS.founderPortrait,
     worksFor: {
       '@type': 'Organization',
-      name: COMPANY_INFO.parentCompany,
+      name: COMPANY_INFO.brandName,
     },
     alumniOf: founder.education.map((edu) => ({
       '@type': 'CollegeOrUniversity',
@@ -28,7 +28,7 @@ export function LeadershipPage() {
     <>
       <SEOHead
         title={`Founder & Leadership — ${founder.name} | Riventa Seeds`}
-        description={`Meet ${founder.honorificName}, Founder & CEO of Riventa Seeds (${COMPANY_INFO.parentCompany}), and explore our corporate governance and leadership principles.`}
+        description={`Meet ${founder.honorificName}, Founder & CEO of Riventa Seeds, and explore our corporate governance and leadership principles.`}
         canonicalPath="/leadership"
         structuredData={personSchema}
       />
@@ -57,7 +57,7 @@ export function LeadershipPage() {
 
           <div className="max-w-3xl space-y-5">
             <p className="text-sm font-semibold text-[#86EFAC]">
-              Executive Leadership · {COMPANY_INFO.parentCompany}
+              Executive Leadership · {COMPANY_INFO.brandName}
             </p>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[52px] font-extrabold leading-[1.08] text-white">
               Leadership anchored in agricultural science and disciplined governance
@@ -174,11 +174,11 @@ export function LeadershipPage() {
             <div className="max-w-2xl space-y-3">
               <p className="text-sm font-semibold text-[#087443]">Corporate Governance</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#202124]">
-                Board of Directors · {COMPANY_INFO.parentCompany}
+                Board of Directors · {COMPANY_INFO.brandName}
               </h2>
               <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-                Riventa Seeds operates under the registered corporate governance of Reddy Crop
-                Science Private Limited, headquartered in Hyderabad, Telangana.
+                Riventa Seeds operates with direct corporate stewardship and quality oversight from
+                our registered headquarters in Hyderabad, Telangana.
               </p>
             </div>
             <Link

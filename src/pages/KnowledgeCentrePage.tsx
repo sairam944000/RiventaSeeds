@@ -77,12 +77,15 @@ export function KnowledgeCentrePage() {
   async function loadArticles() {
     try {
       const res = await fetch('/api/articles');
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
         if (Array.isArray(data.articles)) {
           setArticles(data.articles);
         }
       }
+    } catch {
+      // Static-only hosts gracefully use bundled INITIAL_ARTICLES
     } finally {
       setLoading(false);
     }
@@ -99,9 +102,12 @@ export function KnowledgeCentrePage() {
     setCmsFeedback('');
     try {
       const res = await fetch('/api/admin/status');
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
         setAdminStatus({ configured: data.configured, needsClaim: data.needsClaim });
+      } else {
+        setAuthError('Live CMS publishing requires the backend server.');
       }
     } catch {
       setAuthError('Could not connect to CMS server.');

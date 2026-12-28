@@ -79,6 +79,13 @@ export function FarmerSupportPage() {
           message,
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setError(
+          `Direct online form submission is unavailable on this static mirror. Please call ${COMPANY_INFO.phone} or message us on WhatsApp.`
+        );
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Could not submit your request. Please check your details.');
@@ -91,7 +98,7 @@ export function FarmerSupportPage() {
         setMessage('');
       }
     } catch {
-      setError('Network error while submitting. Please call +91 9010003497 directly.');
+      setError(`Network error while submitting. Please call ${COMPANY_INFO.phone} directly.`);
     } finally {
       setSubmitting(false);
     }

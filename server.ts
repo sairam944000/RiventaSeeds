@@ -6,7 +6,7 @@ import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { INITIAL_ARTICLES, type KnowledgeArticle } from './src/data/articles';
-import { CROP_CATEGORIES, PRODUCTS } from './src/data/products';
+import { buildSitemapXml, CANONICAL_SITE_URL } from './src/utils/sitemap';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -155,6 +155,13 @@ function getArticles(): KnowledgeArticle[] {
   if (!stored || !Array.isArray(stored) || stored.length === 0) {
     writeJsonFile('articles.json', INITIAL_ARTICLES);
     return INITIAL_ARTICLES;
+  }
+  const existingSlugs = new Set(stored.map((a) => a.slug));
+  const missingDefaults = INITIAL_ARTICLES.filter((a) => !existingSlugs.has(a.slug));
+  if (missingDefaults.length > 0) {
+    const merged = [...stored, ...missingDefaults];
+    writeJsonFile('articles.json', merged);
+    return merged;
   }
   return stored;
 }
@@ -529,7 +536,7 @@ app.post('/api/careers', (req, res) => {
     ok: true,
     referenceId,
     submittedAt: record.submittedAt,
-    message: 'Your career profile has been submitted to Reddy Crop Science Pvt Ltd (HR).',
+    message: 'Your career profile has been submitted to Riventa Seeds (HR).',
   });
 });
 
@@ -543,42 +550,18 @@ app.get('/api/admin/submissions', requireCmsAdmin, (_req, res) => {
 // Dynamic XML Sitemap & Robots.txt
 // ============================================================================
 app.get('/sitemap.xml', (req, res) => {
-  const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const staticPaths = [
-    '/',
-    '/about',
-    '/leadership',
-    '/products',
-    '/research-and-development',
-    '/farmer-support',
-    '/dealership',
-    '/gallery',
-    '/careers',
-    '/knowledge-centre',
-    '/contact',
-  ];
-  const categoryPaths = CROP_CATEGORIES.map((c) => `/products/${c.slug}`);
-  const productPaths = PRODUCTS.map((p) => `/products/${p.categorySlug}/${p.slug}`);
-  const articlePaths = getArticles().map((a) => `/knowledge-centre/${a.slug}`);
+  const host = req.get('host') || '';
+  const isLocalOrPreview =
+    host.includes('localhost') || host.includes('127.0.0.1') || host.includes('.run.app');
+  const baseUrl = (
+    process.env.SITE_URL ||
+    (isLocalOrPreview ? CANONICAL_SITE_URL : `${req.protocol}://${host}`)
+  ).replace(/\/$/, '');
 
-  const allPaths = [...staticPaths, ...categoryPaths, ...productPaths, ...articlePaths];
-  const today = new Date().toISOString().slice(0, 10);
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allPaths
-  .map(
-    (p) => `  <url>
-    <loc>${baseUrl}${p}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${p === '/' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${p === '/' ? '1.0' : p.startsWith('/products/') ? '0.8' : '0.7'}</priority>
-  </url>`
-  )
-  .join('\n')}
-</urlset>`;
-
-  res.type('application/xml').send(xml);
+  const xml = buildSitemapXml(baseUrl, getArticles());
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
 });
 
 // ============================================================================
@@ -593,9 +576,12 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(ROOT_DIR, 'dist');
+    const distIndexHtml = fs
+      .readFileSync(path.join(distDir, 'index.html'), 'utf-8')
+      .replace(/(src|href)="\.\/assets\//g, '$1="/assets/');
     app.use(express.static(distDir, { index: false }));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.type('text/html').send(distIndexHtml);
     });
   }
 

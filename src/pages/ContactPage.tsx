@@ -48,6 +48,13 @@ export function ContactPage() {
           message,
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setError(
+          `Direct online form submission is unavailable on this static mirror. Please call ${COMPANY_INFO.phone} or email ${COMPANY_INFO.emails.support}.`
+        );
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Please verify all required fields and try again.');
@@ -61,7 +68,7 @@ export function ContactPage() {
         setMessage('');
       }
     } catch {
-      setError('Unable to connect right now. Please call +91 9010003497 directly.');
+      setError(`Unable to connect right now. Please call ${COMPANY_INFO.phone} directly.`);
     } finally {
       setSubmitting(false);
     }
@@ -71,7 +78,7 @@ export function ContactPage() {
     <>
       <SEOHead
         title="Contact Us — Corporate Office Hyderabad | Riventa Seeds"
-        description="Contact Riventa Seeds (Reddy Crop Science Pvt Ltd) in Alwal, Hyderabad, Telangana. Call +91 9010003497 or email support@riventaseeds.com for farmer support, product specs, or dealership enquiries."
+        description="Contact Riventa Seeds in Alwal, Hyderabad, Telangana. Call +91 9010003497 or email support@riventaseeds.com for farmer support, product specs, or dealership enquiries."
         canonicalPath="/contact"
       />
 
@@ -83,7 +90,7 @@ export function ContactPage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact Us' }]} />
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm font-semibold text-[#16A34A]">{COMPANY_INFO.parentCompany}</p>
+            <p className="text-sm font-semibold text-[#16A34A]">Contact {COMPANY_INFO.brandName}</p>
             <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#202124] leading-[1.08]">
               Get in touch with Riventa Seeds
             </h1>
@@ -102,7 +109,9 @@ export function ContactPage() {
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-7 space-y-6 shadow-xs">
               <div className="space-y-1.5">
                 <h2 className="font-display text-2xl font-bold text-[#202124]">Corporate Office</h2>
-                <p className="text-xs font-semibold text-[#087443]">{COMPANY_INFO.parentCompany}</p>
+                <p className="text-xs font-semibold text-[#087443]">
+                  {COMPANY_INFO.brandName} · Hyderabad
+                </p>
               </div>
 
               <div className="space-y-5 text-sm text-[#4B5563]">
@@ -172,15 +181,6 @@ export function ContactPage() {
                         {COMPANY_INFO.emails.hr}
                       </a>
                     </div>
-                    <div>
-                      <div className="text-xs text-[#6B7280]">Corporate Desk</div>
-                      <a
-                        href={`mailto:${COMPANY_INFO.emails.corporate}`}
-                        className="font-medium text-[#202124] hover:text-[#16A34A]"
-                      >
-                        {COMPANY_INFO.emails.corporate}
-                      </a>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -189,7 +189,7 @@ export function ContactPage() {
             {/* Embedded Map Frame */}
             <div className="bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden shadow-xs">
               <iframe
-                title="Reddy Crop Science Pvt Ltd — Alwal, Hyderabad Location Map"
+                title="Riventa Seeds — Alwal, Hyderabad Location Map"
                 src="https://www.google.com/maps?q=Machabollaram,+Alwal,+Hyderabad,+Telangana+500010&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

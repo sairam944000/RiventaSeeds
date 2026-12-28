@@ -16,6 +16,7 @@ import { SafeImage } from '../components/SafeImage';
 import { ProductPackStage } from '../components/ProductPackStage';
 import { COMPANY_INFO, MEDIA_ASSETS } from '../data/company';
 import { getCategoryBySlug, getProductBySlugs, getRelatedProducts } from '../data/products';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export function ProductDetailPage() {
   const { categorySlug = '', productSlug = '' } = useParams<{
@@ -66,7 +67,7 @@ export function ProductDetailPage() {
       },
       manufacturer: {
         '@type': 'Organization',
-        name: COMPANY_INFO.parentCompany,
+        name: COMPANY_INFO.brandName,
       },
       category: product.categoryName,
       description: product.overview,
@@ -338,7 +339,7 @@ export function ProductDetailPage() {
 
                 <div className="pt-2">
                   <a
-                    href={MEDIA_ASSETS.brochurePdf}
+                    href={resolveAssetUrl(MEDIA_ASSETS.brochurePdf)}
                     download="Riventa_Seeds_Product_Brochure.pdf"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087443] hover:text-[#16A34A]"
                   >

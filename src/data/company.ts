@@ -22,7 +22,7 @@ export const LEADERSHIP_INFO = {
     name: 'Bollipally Sai Ram Reddy',
     honorificName: 'Mr. Bollipally Sai Ram Reddy',
     role: 'Founder & Chief Executive Officer',
-    organization: 'Riventa Seeds · Reddy Crop Science Pvt Ltd',
+    organization: 'Riventa Seeds · Hyderabad, India',
     foundedYear: '2025',
     initials: 'SR',
     education: [
@@ -39,7 +39,7 @@ export const LEADERSHIP_INFO = {
     quote:
       'Indian farmers deserve the same scientific rigor, transparent data, and commercial reliability that define the world’s leading agricultural institutions. Every seed pack carrying the Riventa name is a commitment to the season ahead.',
     bioParagraphs: [
-      'Mr. Bollipally Sai Ram Reddy founded Riventa Seeds in 2025 as the flagship seed brand of Reddy Crop Science Pvt Ltd, uniting formal agricultural science training with structured corporate business management.',
+      'Mr. Bollipally Sai Ram Reddy founded Riventa Seeds in 2025 to build a modern, research-focused Indian seed enterprise uniting formal agricultural science training with structured corporate business management.',
       'Trained in agronomy and crop science at the College of Agriculture, Baramati (B.Sc. Agriculture) and business strategy at ICFAI Business School (IBS), Hyderabad (MBA), he previously managed strategic enterprise accounts as a Key Account Manager at MakeMyTrip before dedicating his leadership to building a modern, research-backed Indian seed enterprise.',
       'Under his direction, Riventa Seeds prioritizes verifiable variety performance, KrynoveX hybrid seed technology, transparent dealer partnerships, and accessible field guidance tailored to India’s diverse Kharif and Rabi agro-climatic zones.',
     ],
@@ -74,19 +74,18 @@ export const LEADERSHIP_INFO = {
     {
       name: 'Bollipalli Venkatreddy',
       role: 'Director',
-      entity: 'Reddy Crop Science Private Limited',
+      entity: 'Riventa Seeds',
     },
     {
       name: 'Sandhya Bollipalli',
       role: 'Director',
-      entity: 'Reddy Crop Science Private Limited',
+      entity: 'Riventa Seeds',
     },
   ],
 } as const;
 
 export const COMPANY_INFO = {
   brandName: 'Riventa Seeds',
-  parentCompany: 'Reddy Crop Science Pvt Ltd',
   tagline: 'Better Seeds. Better Tomorrow.',
   brochureMotto: 'Growing Prosperity, Harvesting Trust',
   website: 'https://www.riventaseeds.com',
@@ -96,7 +95,6 @@ export const COMPANY_INFO = {
   emails: {
     support: 'support@riventaseeds.com',
     hr: 'hr@riventaseeds.com',
-    corporate: 'reddycropsciences@gmail.com',
   },
   address: {
     line1: 'H No-2-264/37, 2nd Floor, Laxmi Enclave',
@@ -198,7 +196,7 @@ export const COMPANY_INFO = {
     {
       topic: 'Cotton Hybrid Datasheets',
       detail:
-        'Cotton is confirmed as an active crop segment on riventaseeds.com, while individual cotton hybrid variety names and technical datasheets are not included in the current Vegetable & Paddy brochure PDF. Cotton variety sheets should be supplied by Reddy Crop Science Pvt Ltd before publishing individual cotton SKUs.',
+        'Cotton is confirmed as an active crop segment on riventaseeds.com, while individual cotton hybrid variety names and technical datasheets are not included in the current Vegetable & Paddy brochure PDF. Regional cotton variety sheets are shared directly by the Riventa Seeds agronomy desk.',
     },
     {
       topic: 'Corporate History, Certifications & Dealer Figures',

@@ -16,6 +16,8 @@ import { SafeImage } from '../components/SafeImage';
 import { ProductPackStage } from '../components/ProductPackStage';
 import { COMPANY_INFO, LEADERSHIP_INFO, MEDIA_ASSETS } from '../data/company';
 import { PRODUCTS, type Product } from '../data/products';
+import { INITIAL_ARTICLES } from '../data/articles';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 const FEATURED_VARIETY_SLUGS = [
   'express-100',
@@ -255,6 +257,12 @@ export function HomePage() {
             'Submitted via Homepage Dealer Network partnership form.',
         }),
       });
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          `Direct online form submission is unavailable on this static mirror. Please call ${COMPANY_INFO.phone} or email ${COMPANY_INFO.emails.support}.`
+        );
+      }
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data?.error || 'Unable to submit enquiry right now.');
@@ -262,7 +270,7 @@ export function HomePage() {
       setDealerStatus({
         type: 'success',
         message:
-          'Thank you. Your dealership enquiry has been logged with Reddy Crop Science Pvt Ltd in Hyderabad. Our territory desk will contact you shortly.',
+          'Thank you. Your dealership enquiry has been logged with Riventa Seeds in Hyderabad. Our territory desk will contact you shortly.',
       });
       setDealerForm({
         name: '',
@@ -277,7 +285,7 @@ export function HomePage() {
         message:
           err instanceof Error
             ? err.message
-            : 'Submission failed. Please call +91 9010003497 directly.',
+            : `Submission failed. Please call ${COMPANY_INFO.phone} directly.`,
       });
     } finally {
       setDealerSubmitting(false);
@@ -288,7 +296,7 @@ export function HomePage() {
     <>
       <SEOHead
         title="Riventa Seeds | Better Seeds. Better Tomorrow."
-        description="Official website of Riventa Seeds (Reddy Crop Science Pvt Ltd). Research-backed Improved Paddy, Hybrid Paddy, Hybrid Maize, Vegetable, Sweet Corn, Cotton, Jowar, and Multi-Cut Fodder seeds for Indian agriculture."
+        description="Official website of Riventa Seeds. Research-backed Improved Paddy, Hybrid Paddy, Hybrid Maize, Vegetable, Sweet Corn, Cotton, Jowar, and Multi-Cut Fodder seeds for Indian agriculture."
         canonicalPath="/"
       />
 
@@ -311,7 +319,7 @@ export function HomePage() {
             {/* Left Copy & Actions */}
             <div className="lg:col-span-6 space-y-7">
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-[#087443]">
-                <span>{COMPANY_INFO.parentCompany}</span>
+                <span>Hyderabad, India</span>
                 <span aria-hidden="true" className="text-[#D1D5DB]">
                   /
                 </span>
@@ -354,7 +362,7 @@ export function HomePage() {
                   {COMPANY_INFO.phone}
                 </a>
                 <a
-                  href={MEDIA_ASSETS.brochurePdf}
+                  href={resolveAssetUrl(MEDIA_ASSETS.brochurePdf)}
                   download="Riventa_Seeds_Product_Brochure.pdf"
                   className="inline-flex items-center gap-1.5 font-semibold text-[#087443] hover:text-[#16A34A] transition-colors"
                 >
@@ -491,7 +499,7 @@ export function HomePage() {
                 <div className="px-3.5 py-2.5 bg-[#202124] text-white">
                   <div className="text-[11px] font-mono text-[#4ADE80]">Hyderabad, Telangana</div>
                   <div className="text-xs font-medium text-white/90 truncate">
-                    {COMPANY_INFO.parentCompany}
+                    {COMPANY_INFO.brandName} HQ
                   </div>
                 </div>
               </div>
@@ -504,15 +512,14 @@ export function HomePage() {
                 Growing With Purpose. Innovating For Agriculture.
               </h2>
               <p className="text-base text-[#4B5563] leading-relaxed">
-                Riventa Seeds is the flagship seed brand of{' '}
                 <strong className="font-semibold text-[#202124]">
-                  {COMPANY_INFO.parentCompany}
-                </strong>
-                , established in {founder.foundedYear} by{' '}
-                <strong className="font-semibold text-[#202124]">{founder.honorificName}</strong>.
-                We unite formal Indian agricultural science with disciplined enterprise execution so
-                growers and regional dealers receive dependable, verified seed genetics every
-                season.
+                  {COMPANY_INFO.brandName}
+                </strong>{' '}
+                was established in {founder.foundedYear} by{' '}
+                <strong className="font-semibold text-[#202124]">{founder.honorificName}</strong> in
+                Hyderabad, Telangana. We unite formal Indian agricultural science with disciplined
+                enterprise execution so growers and regional dealers receive dependable, verified
+                seed genetics every season.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-[#E5E7EB]">
@@ -1251,7 +1258,7 @@ export function HomePage() {
               <p className="text-base text-[#374151] leading-relaxed">
                 Partner with{' '}
                 <strong className="font-semibold text-[#202124]">
-                  {COMPANY_INFO.parentCompany}
+                  {COMPANY_INFO.brandName}
                 </strong>{' '}
                 to represent a comprehensive multi-crop seed catalogue across Kharif and Rabi
                 seasons—backed by clear commercial governance and technical product documentation.
@@ -1409,6 +1416,105 @@ export function HomePage() {
       </section>
 
       {/* ===================================================================== */}
+      {/* SECTION 10B: AGRONOMY GUIDES, CROP CALENDAR & KNOWLEDGE CENTRE BLOG   */}
+      {/* ===================================================================== */}
+      <section className="py-20 lg:py-24 bg-white border-b border-[#E5E7EB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
+              <p className="text-sm font-semibold text-[#16A34A]">
+                Agronomy Guides & Knowledge Centre
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#202124] leading-[1.1] tracking-tight">
+                Practical Indian farming guides built for stronger harvests
+              </h2>
+            </div>
+            <Link
+              to="/knowledge-centre"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087443] hover:text-[#16A34A] whitespace-nowrap shrink-0"
+            >
+              Read all {INITIAL_ARTICLES.length} agronomy articles
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* 3 Flagship SEO Resource Hub Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                tag: 'Seasonal Planner',
+                title: 'Kharif, Rabi & Summer Crop Calendar',
+                desc: 'Match sowing windows, maturity durations, and verified Riventa seed varieties across all three Indian agricultural seasons.',
+                to: '/crop-calendar',
+                cta: 'Open Crop Calendar',
+              },
+              {
+                tag: 'Seed Innovation',
+                title: 'KrynoveX Next-Gen Hybrid Technology',
+                desc: 'Explore how KrynoveX powers high-germination Hybrid Paddy, Hybrid Maize, Sweet Corn, and F1 Vegetable hybrids.',
+                to: '/krynovex-seed-technology',
+                cta: 'Explore KrynoveX',
+              },
+              {
+                tag: 'State-Wise Fit',
+                title: 'Regional Indian State Seed Guide',
+                desc: 'Discover region-adapted seed recommendations for Telangana, Andhra Pradesh, UP, Bihar, Maharashtra, Karnataka & Punjab.',
+                to: '/seed-guide',
+                cta: 'View State Seed Guide',
+              },
+            ].map((hub) => (
+              <Link
+                key={hub.to}
+                to={hub.to}
+                className="group bg-[#F5F7F5] border border-[#E5E7EB] hover:border-[#16A34A] rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all hover:bg-[#EAF7EE]/55"
+              >
+                <div className="space-y-2.5">
+                  <div className="text-xs font-mono font-semibold text-[#087443]">{hub.tag}</div>
+                  <h3 className="font-display text-xl font-bold text-[#202124] group-hover:text-[#087443] leading-snug">
+                    {hub.title}
+                  </h3>
+                  <p className="text-sm text-[#4B5563] leading-relaxed">{hub.desc}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A34A]">
+                  {hub.cta}
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          {/* Latest 4 Agronomy Blog Articles */}
+          <div className="pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {INITIAL_ARTICLES.slice(0, 4).map((article) => (
+              <Link
+                key={article.id}
+                to={`/knowledge-centre/${article.slug}`}
+                className="group flex flex-col justify-between gap-3 rounded-xl border border-[#E5E7EB] hover:border-[#16A34A]/70 p-5 bg-white hover:shadow-xs transition-all"
+              >
+                <div className="space-y-2">
+                  <div className="text-[11px] font-medium text-[#6B7280] flex items-center gap-1.5">
+                    <span className="font-semibold text-[#087443]">{article.cropTag}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{article.readTime}</span>
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#202124] group-hover:text-[#087443] leading-snug line-clamp-3">
+                    {article.title}
+                  </h3>
+                  <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
+                    {article.excerpt}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] pt-1">
+                  Read guide
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
       {/* SECTION 11: FINAL CTA — FULL-WIDTH DEEP GREEN BOTANICAL STATEMENT     */}
       {/* ===================================================================== */}
       <section className="relative py-24 lg:py-28 bg-[#087443] text-white overflow-hidden">
@@ -1428,8 +1534,8 @@ export function HomePage() {
             Let’s Grow A Better Tomorrow.
           </h2>
           <p className="text-base sm:text-lg text-white/85 max-w-2xl mx-auto leading-relaxed">
-            Explore our complete 48-variety seed catalogue or connect directly with Reddy Crop
-            Science Pvt Ltd for agronomy guidance and authorized dealership support.
+            Explore our complete 48-variety seed catalogue or connect directly with our Hyderabad
+            team for agronomy guidance and authorized dealership support.
           </p>
           <div className="pt-3 flex flex-wrap items-center justify-center gap-4">
             <Link

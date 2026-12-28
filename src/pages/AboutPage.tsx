@@ -19,8 +19,8 @@ export function AboutPage() {
   return (
     <>
       <SEOHead
-        title="Company & Founder — Reddy Crop Science Pvt Ltd | Riventa Seeds"
-        description="Learn about Riventa Seeds, the flagship agricultural seed brand of Reddy Crop Science Pvt Ltd in Hyderabad, Telangana—founded by Mr. Bollipally Sai Ram Reddy."
+        title="Company & Founder | Riventa Seeds"
+        description="Learn about Riventa Seeds in Hyderabad, Telangana—founded by Mr. Bollipally Sai Ram Reddy to deliver research-backed seeds for Indian agriculture."
         canonicalPath="/about"
       />
 
@@ -35,18 +35,18 @@ export function AboutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-sm font-semibold text-[#16A34A]">{COMPANY_INFO.parentCompany}</p>
+              <p className="text-sm font-semibold text-[#16A34A]">About {COMPANY_INFO.brandName}</p>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-[#202124] leading-[1.06] tracking-tight">
                 A research-driven seed enterprise built for Indian farming realities
               </h1>
             </div>
             <div className="lg:col-span-5">
               <p className="text-base text-[#4B5563] leading-relaxed">
-                Riventa Seeds is the flagship seed brand of{' '}
                 <strong className="font-semibold text-[#202124]">
-                  {COMPANY_INFO.parentCompany}
-                </strong>
-                , headquartered in Hyderabad, Telangana. Founded in {founder.foundedYear} by{' '}
+                  {COMPANY_INFO.brandName}
+                </strong>{' '}
+                is an Indian agricultural seed enterprise headquartered in Hyderabad, Telangana.
+                Founded in {founder.foundedYear} by{' '}
                 <strong className="font-semibold text-[#202124]">{founder.honorificName}</strong>{' '}
                 and guided by our commitment—<em>{COMPANY_INFO.tagline}</em>—we deliver verified
                 seed genetics and dependable field support across India.
@@ -165,7 +165,7 @@ export function AboutPage() {
 
                 <div className="pt-4 border-t border-[#E5E7EB] space-y-3">
                   <div className="text-xs font-semibold text-[#087443]">
-                    Board of Directors · {COMPANY_INFO.parentCompany}
+                    Board of Directors · {COMPANY_INFO.brandName}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {boardOfDirectors.map((director) => (
@@ -242,8 +242,8 @@ export function AboutPage() {
                 <p className="text-base text-[#4B5563] leading-relaxed">
                   Indian agriculture is never uniform—rainfall patterns, soil structure, pest
                   pressure, and consumer cooking preferences shift from one district to the next.
-                  Reddy Crop Science Pvt Ltd established Riventa Seeds to address that diversity
-                  with discipline rather than one-size-fits-all seed offerings.
+                  Riventa Seeds was established to address that agricultural diversity with
+                  scientific discipline rather than one-size-fits-all seed offerings.
                 </p>
                 <p className="text-base text-[#4B5563] leading-relaxed">
                   Across our field crop and horticulture range—spanning Improved Paddy, KrynoveX
@@ -304,22 +304,23 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* LAYER 6: PARENT COMPANY & CORPORATE DETAILS (#F5F7F5) */}
+      {/* LAYER 6: CORPORATE HEADQUARTERS & GOVERNANCE (#F5F7F5) */}
       <section className="py-20 bg-[#F5F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-6 space-y-4">
-              <p className="text-sm font-semibold text-[#16A34A]">Corporate Structure</p>
+              <p className="text-sm font-semibold text-[#16A34A]">Corporate Headquarters</p>
               <h2 className="font-display text-3xl font-bold text-[#202124]">
-                {COMPANY_INFO.parentCompany}
+                {COMPANY_INFO.brandName} — Hyderabad, Telangana
               </h2>
               <p className="text-base text-[#4B5563] leading-relaxed">
-                Riventa Seeds operates under the corporate governance and agricultural operations of{' '}
+                All product stewardship, seed quality assurance, channel partnerships, human
+                resources, and farmer support at{' '}
                 <strong className="font-semibold text-[#202124]">
-                  {COMPANY_INFO.parentCompany}
-                </strong>
-                . All product stewardship, channel partnerships, human resources, and farmer support
-                are coordinated from our registered office in Hyderabad, Telangana.
+                  {COMPANY_INFO.brandName}
+                </strong>{' '}
+                are coordinated directly from our registered corporate office in Hyderabad,
+                Telangana.
               </p>
               <div className="pt-3 flex flex-wrap items-center gap-4">
                 <Link

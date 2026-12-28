@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_INFO, MEDIA_ASSETS } from '../data/company';
 import { CROP_CATEGORIES, PRODUCTS } from '../data/products';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 const MAIN_NAV = [
   { label: 'About', to: '/about' },
@@ -84,17 +85,18 @@ export function Layout({ children }: { children?: ReactNode }) {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-[72px] gap-6">
-            {/* Zone 1: Brand Lockup (Undistorted Official Logo + Clean Single Wordmark) */}
-            <Link to="/" className="flex items-center gap-3 shrink-0 group">
+          <div className="flex items-center justify-between h-20 gap-6">
+            {/* Zone 1: Enlarged Official Brand Logo */}
+            <Link
+              to="/"
+              aria-label="Riventa Seeds Home"
+              className="flex items-center shrink-0 group py-1"
+            >
               <img
-                src={MEDIA_ASSETS.logo}
-                alt="Riventa Seeds Logo"
-                className="h-10 w-auto object-contain"
+                src={resolveAssetUrl(MEDIA_ASSETS.logo)}
+                alt="Riventa Seeds"
+                className="h-12 sm:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
               />
-              <span className="font-display text-[17px] font-bold tracking-tight text-[#202124] group-hover:text-[#087443] transition-colors whitespace-nowrap">
-                Riventa Seeds
-              </span>
             </Link>
 
             {/* Zone 2: Minimalist Single-Row Desktop Navigation */}
@@ -199,10 +201,10 @@ export function Layout({ children }: { children?: ReactNode }) {
                                 Corn, and F1 Vegetables.
                               </p>
                               <Link
-                                to="/research-and-development"
+                                to="/krynovex-seed-technology"
                                 className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] hover:text-[#087443]"
                               >
-                                Explore R&D
+                                Explore KrynoveX
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                               </Link>
                             </div>
@@ -215,7 +217,7 @@ export function Layout({ children }: { children?: ReactNode }) {
                                 Complete vegetable & field crop specifications PDF.
                               </p>
                               <a
-                                href={MEDIA_ASSETS.brochurePdf}
+                                href={resolveAssetUrl(MEDIA_ASSETS.brochurePdf)}
                                 download="Riventa_Seeds_Product_Brochure.pdf"
                                 className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#087443] hover:text-[#16A34A]"
                               >
@@ -227,16 +229,28 @@ export function Layout({ children }: { children?: ReactNode }) {
 
                           <div className="pt-4 border-t border-[#E5E7EB] space-y-1.5 text-xs">
                             <Link
-                              to="/gallery"
+                              to="/crop-calendar"
                               className="block text-[#4B5563] hover:text-[#16A34A] font-medium"
                             >
-                              Field & Pack Gallery
+                              Kharif & Rabi Crop Calendar
+                            </Link>
+                            <Link
+                              to="/seed-guide"
+                              className="block text-[#4B5563] hover:text-[#16A34A] font-medium"
+                            >
+                              Regional State Seed Guide
                             </Link>
                             <Link
                               to="/knowledge-centre"
                               className="block text-[#4B5563] hover:text-[#16A34A] font-medium"
                             >
-                              Knowledge Centre
+                              Agronomy Blog & Guides
+                            </Link>
+                            <Link
+                              to="/gallery"
+                              className="block text-[#4B5563] hover:text-[#16A34A] font-medium"
+                            >
+                              Field & Pack Gallery
                             </Link>
                           </div>
                         </div>
@@ -297,9 +311,12 @@ export function Layout({ children }: { children?: ReactNode }) {
                   { label: 'Founder & Leadership', to: '/leadership' },
                   { label: 'All Seed Products (48)', to: '/products' },
                   { label: 'Research & Development', to: '/research-and-development' },
+                  { label: 'KrynoveX Technology', to: '/krynovex-seed-technology' },
+                  { label: 'Kharif & Rabi Crop Calendar', to: '/crop-calendar' },
+                  { label: 'Regional State Seed Guide', to: '/seed-guide' },
                   { label: 'Farmer Support', to: '/farmer-support' },
                   { label: 'Field & Pack Gallery', to: '/gallery' },
-                  { label: 'Knowledge Centre', to: '/knowledge-centre' },
+                  { label: 'Knowledge Centre & Blog', to: '/knowledge-centre' },
                   { label: 'Careers', to: '/careers' },
                   { label: 'Contact Us', to: '/contact' },
                 ].map((item) => (
@@ -365,21 +382,13 @@ export function Layout({ children }: { children?: ReactNode }) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14 border-b border-white/10">
             {/* Brand Column */}
             <div className="lg:col-span-4 space-y-5">
-              <Link to="/" className="inline-flex items-center gap-3">
-                <div className="bg-white rounded-lg px-2.5 py-1.5 inline-flex items-center justify-center">
+              <Link to="/" aria-label="Riventa Seeds Home" className="inline-flex items-center gap-3">
+                <div className="bg-white rounded-xl px-3.5 py-2 inline-flex items-center justify-center shadow-xs">
                   <img
-                    src={MEDIA_ASSETS.logo}
-                    alt="Riventa Seeds Logo"
-                    className="h-8 w-auto object-contain"
+                    src={resolveAssetUrl(MEDIA_ASSETS.logo)}
+                    alt="Riventa Seeds"
+                    className="h-10 w-auto object-contain"
                   />
-                </div>
-                <div>
-                  <div className="font-display text-base font-bold text-white leading-tight">
-                    Riventa Seeds
-                  </div>
-                  <div className="text-xs text-[#9CA3AF] mt-0.5">
-                    {COMPANY_INFO.parentCompany}
-                  </div>
                 </div>
               </Link>
 
@@ -391,7 +400,7 @@ export function Layout({ children }: { children?: ReactNode }) {
 
               <div className="pt-1 flex flex-wrap items-center gap-4 text-xs">
                 <a
-                  href={MEDIA_ASSETS.brochurePdf}
+                  href={resolveAssetUrl(MEDIA_ASSETS.brochurePdf)}
                   download="Riventa_Seeds_Product_Brochure.pdf"
                   className="inline-flex items-center gap-1.5 font-semibold text-[#4ADE80] hover:text-white transition-colors"
                 >
@@ -444,10 +453,26 @@ export function Layout({ children }: { children?: ReactNode }) {
                 </li>
                 <li>
                   <Link
-                    to="/research-and-development"
+                    to="/krynovex-seed-technology"
                     className="text-[#9CA3AF] hover:text-white transition-colors"
                   >
-                    Research & KrynoveX
+                    KrynoveX Technology
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/crop-calendar"
+                    className="text-[#9CA3AF] hover:text-white transition-colors"
+                  >
+                    Kharif & Rabi Calendar
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/seed-guide"
+                    className="text-[#9CA3AF] hover:text-white transition-colors"
+                  >
+                    State Seed Guide
                   </Link>
                 </li>
                 <li>
@@ -459,16 +484,11 @@ export function Layout({ children }: { children?: ReactNode }) {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/gallery" className="text-[#9CA3AF] hover:text-white transition-colors">
-                    Gallery
-                  </Link>
-                </li>
-                <li>
                   <Link
                     to="/knowledge-centre"
                     className="text-[#9CA3AF] hover:text-white transition-colors"
                   >
-                    Knowledge Centre
+                    Agronomy Blog
                   </Link>
                 </li>
                 <li>
@@ -523,15 +543,17 @@ export function Layout({ children }: { children?: ReactNode }) {
 
           <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6B7280]">
             <p>
-              © {new Date().getFullYear()} {COMPANY_INFO.brandName} · {COMPANY_INFO.parentCompany}.
-              All rights reserved.
+              © {new Date().getFullYear()} {COMPANY_INFO.brandName}. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center gap-5">
               <Link to="/contact" className="hover:text-white transition-colors">
                 Contact Desk
               </Link>
-              <a href="/sitemap.xml" className="hover:text-white transition-colors">
-                Sitemap
+              <a
+                href={resolveAssetUrl('/sitemap.xml')}
+                className="hover:text-white transition-colors"
+              >
+                XML Sitemap
               </a>
               <Link to="/about#founder" className="hover:text-white transition-colors">
                 Corporate Governance

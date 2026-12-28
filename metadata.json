@@ -1,6 +1,6 @@
 {
   "name": "Riventa Seeds — Better Seeds. Better Tomorrow.",
-  "description": "Official corporate website and verified seed catalogue of Riventa Seeds (Reddy Crop Science Pvt Ltd), offering research-driven Improved Paddy, Hybrid Paddy, Hybrid Maize, Vegetable, Sweet Corn, Jowar, Cotton, and Multi-Cut Fodder seeds for Indian agriculture.",
+  "description": "Official corporate website and verified seed catalogue of Riventa Seeds, offering research-driven Improved Paddy, Hybrid Paddy, Hybrid Maize, Vegetable, Sweet Corn, Jowar, Cotton, and Multi-Cut Fodder seeds for Indian agriculture.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

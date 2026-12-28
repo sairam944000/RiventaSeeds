@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { INITIAL_ARTICLES, type KnowledgeArticle } from '../data/articles';
 import { COMPANY_INFO } from '../data/company';
+import { PRODUCTS, type Product } from '../data/products';
 
 export function ArticleDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -15,7 +16,10 @@ export function ArticleDetailPage() {
   useEffect(() => {
     let active = true;
     fetch('/api/articles')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        const ct = res.headers.get('content-type') || '';
+        return res.ok && ct.includes('application/json') ? res.json() : null;
+      })
       .then((data) => {
         if (active && Array.isArray(data?.articles)) {
           setArticles(data.articles);
@@ -54,22 +58,56 @@ export function ArticleDetailPage() {
   if (!article) return null;
 
   const related = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const relatedProducts = (article.relatedProductSlugs || [])
+    .map((ps) => PRODUCTS.find((p) => p.slug === ps))
+    .filter((p): p is Product => Boolean(p));
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: article.title,
-    description: article.excerpt,
-    datePublished: article.publishedAt,
-    author: {
-      '@type': 'Organization',
-      name: article.author,
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: article.title,
+      description: article.excerpt,
+      image: `https://www.riventaseeds.com${article.coverImage}`,
+      datePublished: article.publishedAt,
+      dateModified: article.publishedAt,
+      author: {
+        '@type': 'Organization',
+        name: article.author,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: COMPANY_INFO.brandName,
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://www.riventaseeds.com/assets/aistudio/Riventa_Logo_copy-pica__1__74ac49bf.png',
+        },
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': `https://www.riventaseeds.com/knowledge-centre/${article.slug}`,
+      },
     },
-    publisher: {
-      '@type': 'Organization',
-      name: COMPANY_INFO.brandName,
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.riventaseeds.com/' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Knowledge Centre',
+          item: 'https://www.riventaseeds.com/knowledge-centre',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: article.title,
+          item: `https://www.riventaseeds.com/knowledge-centre/${article.slug}`,
+        },
+      ],
     },
-  };
+  ];
 
   return (
     <>
@@ -77,6 +115,11 @@ export function ArticleDetailPage() {
         title={`${article.title} | Riventa Seeds Knowledge Centre`}
         description={article.excerpt}
         canonicalPath={`/knowledge-centre/${article.slug}`}
+        keywords={article.keywords?.join(', ')}
+        ogType="article"
+        ogImage={article.coverImage}
+        publishedTime={article.publishedAt}
+        author={article.author}
         structuredData={structuredData}
       />
 
@@ -146,6 +189,45 @@ export function ArticleDetailPage() {
             </aside>
           )}
 
+          {relatedProducts.length > 0 && (
+            <aside className="mt-10 bg-[#F5F7F5] border border-[#E5E7EB] rounded-2xl p-7 space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="font-display text-xl font-bold text-[#202124]">
+                  Mentioned Riventa Seed Varieties
+                </h2>
+                <Link
+                  to="/products"
+                  className="text-xs font-semibold text-[#087443] hover:text-[#16A34A]"
+                >
+                  All 48 varieties
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {relatedProducts.map((p) => (
+                  <Link
+                    key={p.slug}
+                    to={`/products/${p.categorySlug}/${p.slug}`}
+                    className="group bg-white border border-[#E5E7EB] hover:border-[#16A34A] rounded-xl p-4 flex items-start justify-between gap-3 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold text-[#087443]">{p.cropSubType}</div>
+                      <div className="font-display text-base font-bold text-[#202124] group-hover:text-[#087443] truncate">
+                        {p.name}
+                        {p.code ? ` (${p.code})` : ''}
+                      </div>
+                      {p.durationSummary && (
+                        <div className="text-xs font-mono text-[#6B7280] mt-0.5 tabular-nums">
+                          {p.durationSummary}
+                        </div>
+                      )}
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#16A34A] shrink-0 mt-1" />
+                  </Link>
+                ))}
+              </div>
+            </aside>
+          )}
+
           <div className="mt-12 pt-8 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/knowledge-centre"
@@ -154,13 +236,21 @@ export function ArticleDetailPage() {
               <ArrowLeft className="w-4 h-4" />
               All Knowledge Centre articles
             </Link>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#202124] hover:text-[#16A34A]"
-            >
-              Explore Riventa Seed Portfolio
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link
+                to="/crop-calendar"
+                className="text-sm font-semibold text-[#4B5563] hover:text-[#16A34A]"
+              >
+                Kharif & Rabi Calendar
+              </Link>
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#202124] hover:text-[#16A34A]"
+              >
+                Explore Seed Portfolio
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </article>

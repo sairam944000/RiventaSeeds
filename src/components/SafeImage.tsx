@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Sprout } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface SafeImageProps {
   src: string | null | undefined;
@@ -21,8 +22,9 @@ export function SafeImage({
   loading = 'lazy',
 }: SafeImageProps) {
   const [errored, setErrored] = useState(false);
+  const resolvedSrc = resolveAssetUrl(src);
 
-  if (!src || errored) {
+  if (!resolvedSrc || errored) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#EAF7EE] text-[#4B5563] p-6 text-center ${containerClassName}`}
@@ -39,7 +41,7 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       title={title}
       loading={loading}

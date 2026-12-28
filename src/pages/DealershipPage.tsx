@@ -77,6 +77,13 @@ export function DealershipPage() {
           message,
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setError(
+          `Direct online form submission is unavailable on this static mirror. Please call ${COMPANY_INFO.phone} or email ${COMPANY_INFO.emails.support} for immediate dealership assistance.`
+        );
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Please check the required fields and try again.');
@@ -92,7 +99,7 @@ export function DealershipPage() {
         setMessage('');
       }
     } catch {
-      setError('Unable to reach server right now. Please call +91 9010003497 directly.');
+      setError(`Unable to reach server right now. Please call ${COMPANY_INFO.phone} directly.`);
     } finally {
       setSubmitting(false);
     }
@@ -102,7 +109,7 @@ export function DealershipPage() {
     <>
       <SEOHead
         title="Dealership & Distribution Enquiry | Riventa Seeds"
-        description="Apply to become an authorized dealer or distributor for Riventa Seeds (Reddy Crop Science Pvt Ltd) across Paddy, Maize, Vegetable, Sweet Corn, Jowar, Cotton, and Fodder crops."
+        description="Apply to become an authorized dealer or distributor for Riventa Seeds across Paddy, Maize, Vegetable, Sweet Corn, Jowar, Cotton, and Fodder crops."
         canonicalPath="/dealership"
       />
 
@@ -116,7 +123,7 @@ export function DealershipPage() {
           />
           <div className="max-w-3xl space-y-4">
             <p className="text-sm font-semibold text-[#86EFAC]">
-              Channel Partnerships · {COMPANY_INFO.parentCompany}
+              Channel Partnerships · {COMPANY_INFO.brandName}
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-extrabold leading-[1.08]">
               Partner with Riventa Seeds in your territory
@@ -163,7 +170,7 @@ export function DealershipPage() {
                 },
                 {
                   title: 'Direct Corporate Coordination',
-                  desc: 'Backed by Reddy Crop Science Pvt Ltd from Hyderabad, Telangana with dedicated sales and agronomy support.',
+                  desc: 'Coordinated directly from our Hyderabad, Telangana headquarters with dedicated sales and agronomy support.',
                 },
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3">
@@ -228,9 +235,9 @@ export function DealershipPage() {
                     Dealership enquiry submitted — Reference {referenceId}
                   </div>
                   <p className="text-[#064E3B]/80">
-                    Thank you for your interest in partnering with Riventa Seeds. Our distribution
-                    team at Reddy Crop Science Pvt Ltd has recorded your application and will
-                    contact you on your mobile number or email.
+                    Thank you for your interest in partnering with Riventa Seeds. Our Hyderabad
+                    distribution team has recorded your application and will contact you on your
+                    mobile number or email.
                   </p>
                 </div>
               </div>
