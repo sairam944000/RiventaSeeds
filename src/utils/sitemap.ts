@@ -1,7 +1,8 @@
-import { INITIAL_ARTICLES, type KnowledgeArticle } from '../data/articles';
-import { CROP_CATEGORIES, PRODUCTS } from '../data/products';
+import { INITIAL_ARTICLES, type KnowledgeArticle } from '../data/articles.ts';
+import { CANONICAL_SITE_URL } from '../data/company.ts';
+import { CROP_CATEGORIES, PRODUCTS } from '../data/products.ts';
 
-export const CANONICAL_SITE_URL = 'https://www.riventaseeds.com';
+export { CANONICAL_SITE_URL };
 
 interface SitemapEntry {
   path: string;

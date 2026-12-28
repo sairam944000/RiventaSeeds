@@ -1,3 +1,5 @@
+export const CANONICAL_SITE_URL = 'https://www.riventaseeds.com';
+
 export const MEDIA_ASSETS = {
   logo: '/assets/aistudio/Riventa_Logo_copy-pica__1__74ac49bf.png',
   brochurePdf: '/assets/aistudio/Riventa_Seeds_Brochure_5125a57d.pdf',

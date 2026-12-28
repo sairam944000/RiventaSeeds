@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { MEDIA_ASSETS } from '../data/company';
-import { CANONICAL_SITE_URL } from '../utils/sitemap';
+import { CANONICAL_SITE_URL, MEDIA_ASSETS } from '../data/company';
 
 interface SEOHeadProps {
   title: string;

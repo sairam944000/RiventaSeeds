@@ -33,7 +33,7 @@ export function Layout({ children }: { children?: ReactNode }) {
   useEffect(() => {
     setMobileMenuOpen(false);
     setMegaMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
 
   useEffect(() => {

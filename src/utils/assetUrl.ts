@@ -1,8 +1,18 @@
 /**
- * Resolves root-relative public & src asset paths so images and PDFs work
- * reliably both on root domains (Cloud Run, custom domains, localhost) and
- * subpath static deployments (such as GitHub Pages project URLs).
+ * Resolves root-relative public & src asset paths and router basename
+ * using Vite's configured BASE_URL so pages, images, and PDFs work reliably
+ * on root domains (www.riventaseeds.com, Cloud Run, localhost) AND subpath
+ * static deployments (GitHub Pages project URLs like /RiventaSeeds/).
  */
+function getConfiguredBaseUrl(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  if (base === './' || base === '.') {
+    return './';
+  }
+  const withLeading = base.startsWith('/') ? base : `/${base}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
 export function isStaticSubpathHost(): boolean {
   if (typeof window === 'undefined') return false;
   return (
@@ -11,9 +21,41 @@ export function isStaticSubpathHost(): boolean {
   );
 }
 
+export function shouldUseHashRouter(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.location.protocol === 'file:') return true;
+  const base = getConfiguredBaseUrl();
+  // Only fall back to HashRouter on github.io when built without a subpath BASE_URL
+  // (for example, a manual upload of a root/relative build onto a subpath).
+  if (window.location.hostname.endsWith('github.io') && base === './') {
+    return true;
+  }
+  return false;
+}
+
+export function getRouterBasename(): string {
+  const base = getConfiguredBaseUrl();
+  if (base === './' || base === '/') {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('github.io')
+    ) {
+      const firstSegment = window.location.pathname.split('/').filter(Boolean)[0];
+      if (firstSegment && !firstSegment.includes('.')) {
+        return `/${firstSegment}`;
+      }
+    }
+    return '';
+  }
+  return base.replace(/\/+$/, '');
+}
+
 export function getAppBasePath(): string {
+  const base = getConfiguredBaseUrl();
+  if (base !== './') {
+    return base;
+  }
   if (typeof window === 'undefined') return '/';
-  if (!isStaticSubpathHost()) return '/';
   const pathname = window.location.pathname;
   if (pathname.endsWith('/')) {
     return pathname;
@@ -28,8 +70,6 @@ export function resolveAssetUrl(url: string | null | undefined): string {
     return url;
   }
   const clean = url.replace(/^\/+/, '');
-  if (isStaticSubpathHost()) {
-    return `${getAppBasePath()}${clean}`;
-  }
-  return url.startsWith('/') ? url : `/${clean}`;
+  const base = getAppBasePath();
+  return `${base}${clean}`;
 }

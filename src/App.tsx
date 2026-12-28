@@ -17,14 +17,14 @@ import { KrynovexPage } from './pages/KrynovexPage';
 import { RegionalGuidePage } from './pages/RegionalGuidePage';
 import { ContactPage } from './pages/ContactPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { isStaticSubpathHost } from './utils/assetUrl';
+import { getRouterBasename, shouldUseHashRouter } from './utils/assetUrl';
 
 export default function App() {
-  const RouterComponent = isStaticSubpathHost() ? HashRouter : BrowserRouter;
+  const useHash = shouldUseHashRouter();
+  const basename = getRouterBasename();
 
-  return (
-    <RouterComponent>
-      <Layout>
+  const content = (
+    <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -44,8 +44,13 @@ export default function App() {
           <Route path="/knowledge-centre/:slug" element={<ArticleDetailPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Layout>
-    </RouterComponent>
+      </Routes>
+    </Layout>
   );
+
+  if (useHash) {
+    return <HashRouter>{content}</HashRouter>;
+  }
+
+  return <BrowserRouter basename={basename || undefined}>{content}</BrowserRouter>;
 }
