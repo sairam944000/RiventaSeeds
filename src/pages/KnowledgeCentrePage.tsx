@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronLeft,
@@ -16,7 +16,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
-import { SEOHead } from '../components/SEOHead';
+import { SEOHead, getActiveCanonicalOrigin } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { MEDIA_ASSETS } from '../data/company';
@@ -57,13 +57,21 @@ const COVER_OPTIONS = [
 ];
 
 export function KnowledgeCentrePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [articles, setArticles] = useState<KnowledgeArticle[]>(INITIAL_ARTICLES);
   const [loading, setLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState<'All' | KnowledgeArticle['category']>('All');
   const [activeCrop, setActiveCrop] = useState<string>('All');
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const pageParam = Number(searchParams.get('page') || '1');
+  const [page, setPage] = useState(Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1);
   const listTopRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const parsed = Number(searchParams.get('page') || '1');
+    const valid = Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+    setPage(valid);
+  }, [searchParams]);
 
   // Editorial CMS State (Bearer token held strictly in memory)
   const [cmsOpen, setCmsOpen] = useState(false);
@@ -319,7 +327,9 @@ export function KnowledgeCentrePage() {
   }, [articles, activeCategory, activeCrop, query]);
 
   useEffect(() => {
-    setPage(1);
+    if (activeCategory !== 'All' || activeCrop !== 'All' || query) {
+      setPage(1);
+    }
   }, [activeCategory, activeCrop, query]);
 
   const showFeaturedHero = activeCategory === 'All' && activeCrop === 'All' && !query && page === 1;
@@ -330,36 +340,69 @@ export function KnowledgeCentrePage() {
   const startIndex = (safePage - 1) * PAGE_SIZE;
   const pagedArticles = gridPool.slice(startIndex, startIndex + PAGE_SIZE);
 
-  function goToPage(nextPage: number) {
-    setPage(nextPage);
+  function scrollToListTop() {
     if (listTopRef.current) {
       const top = listTopRef.current.getBoundingClientRect().top + window.scrollY - 96;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
   }
 
-  const blogStructuredData = useMemo(
-    () => ({
-      '@context': 'https://schema.org',
-      '@type': 'Blog',
-      name: 'Riventa Seeds Agricultural Blog & Agronomy Guides',
-      description:
-        '100 practical, verified Indian agronomy blogs covering Paddy, Hybrid Paddy, Maize, Sweet Corn, F1 Vegetables, Multi-Cut Fodder, Jowar, Seed Quality Standards, and Agri-Dealership.',
-      url: 'https://www.riventaseeds.com/blogs',
-      publisher: {
-        '@type': 'Organization',
-        name: 'Riventa Seeds',
-        url: 'https://www.riventaseeds.com/',
+  function goToPage(nextPage: number) {
+    setPage(nextPage);
+    if (nextPage <= 1) {
+      setSearchParams({}, { replace: false });
+    } else {
+      setSearchParams({ page: String(nextPage) }, { replace: false });
+    }
+    scrollToListTop();
+  }
+
+  const groupedAllArticles = useMemo(() => {
+    const groups = new Map<string, KnowledgeArticle[]>();
+    for (const a of articles) {
+      const key = a.cropTag === 'All Crops' ? 'Seed Science & Business' : a.cropTag;
+      const list = groups.get(key) || [];
+      list.push(a);
+      groups.set(key, list);
+    }
+    return Array.from(groups.entries());
+  }, [articles]);
+
+  const blogStructuredData = useMemo(() => {
+    const origin = getActiveCanonicalOrigin().replace(/\/+$/, '');
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        name: 'Riventa Seeds Agricultural Blog & Agronomy Guides',
+        description: `${articles.length} practical, verified Indian agronomy blogs covering Paddy, Hybrid Paddy, Maize, Sweet Corn, F1 Vegetables, Multi-Cut Fodder, Jowar, Seed Quality Standards, and Agri-Dealership.`,
+        url: `${origin}/blogs`,
+        publisher: {
+          '@type': 'Organization',
+          name: 'Riventa Seeds',
+          url: `${origin}/`,
+        },
+        blogPost: articles.map((a) => ({
+          '@type': 'BlogPosting',
+          headline: a.title,
+          datePublished: a.publishedAt,
+          url: `${origin}/blogs/${a.slug}`,
+        })),
       },
-      blogPost: articles.slice(0, 12).map((a) => ({
-        '@type': 'BlogPosting',
-        headline: a.title,
-        datePublished: a.publishedAt,
-        url: `https://www.riventaseeds.com/blogs/${a.slug}`,
-      })),
-    }),
-    [articles]
-  );
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Complete Directory of Riventa Seeds Agronomy Blogs',
+        numberOfItems: articles.length,
+        itemListElement: articles.map((a, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: a.title,
+          url: `${origin}/blogs/${a.slug}`,
+        })),
+      },
+    ];
+  }, [articles]);
 
   return (
     <>
@@ -621,53 +664,111 @@ export function KnowledgeCentrePage() {
                 ))}
               </div>
 
-              {/* Pagination Controls */}
+              {/* Crawlable Pagination Controls */}
               {totalPages > 1 && (
                 <nav
                   aria-label="Blog pagination"
                   className="pt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E7EB]"
                 >
-                  <button
-                    type="button"
-                    disabled={safePage <= 1}
-                    onClick={() => goToPage(safePage - 1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl border border-[#E5E7EB] bg-white text-[#202124] hover:border-[#16A34A] hover:text-[#087443] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    Previous
-                  </button>
+                  {safePage > 1 ? (
+                    <Link
+                      to={safePage - 1 <= 1 ? '/blogs' : `/blogs?page=${safePage - 1}`}
+                      onClick={() => scrollToListTop()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl border border-[#E5E7EB] bg-white text-[#202124] hover:border-[#16A34A] hover:text-[#087443] transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      Previous
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl border border-[#E5E7EB] bg-white text-[#202124] opacity-40 cursor-not-allowed">
+                      <ChevronLeft className="w-4 h-4" />
+                      Previous
+                    </span>
+                  )}
 
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
-                      <button
+                      <Link
                         key={num}
-                        type="button"
+                        to={num <= 1 ? '/blogs' : `/blogs?page=${num}`}
                         onClick={() => goToPage(num)}
                         aria-current={safePage === num ? 'page' : undefined}
-                        className={`min-w-9 h-9 px-2.5 text-sm font-semibold rounded-lg transition-colors tabular-nums cursor-pointer ${
+                        className={`inline-flex items-center justify-center min-w-9 h-9 px-2.5 text-sm font-semibold rounded-lg transition-colors tabular-nums ${
                           safePage === num
                             ? 'bg-[#16A34A] text-white'
                             : 'bg-white border border-[#E5E7EB] text-[#4B5563] hover:border-[#16A34A] hover:text-[#087443]'
                         }`}
                       >
                         {num}
-                      </button>
+                      </Link>
                     ))}
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={safePage >= totalPages}
-                    onClick={() => goToPage(safePage + 1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl border border-[#E5E7EB] bg-white text-[#202124] hover:border-[#16A34A] hover:text-[#087443] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  >
-                    Next
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  {safePage < totalPages ? (
+                    <Link
+                      to={`/blogs?page=${safePage + 1}`}
+                      onClick={() => scrollToListTop()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl border border-[#E5E7EB] bg-white text-[#202124] hover:border-[#16A34A] hover:text-[#087443] transition-colors"
+                    >
+                      Next
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl border border-[#E5E7EB] bg-white text-[#202124] opacity-40 cursor-not-allowed">
+                      Next
+                      <ChevronRight className="w-4 h-4" />
+                    </span>
+                  )}
                 </nav>
               )}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* COMPLETE CRAWLABLE TOPIC DIRECTORY OF ALL 100 GUIDES */}
+      <section className="py-14 bg-white border-t border-[#E5E7EB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-3xl space-y-2">
+            <p className="text-xs font-semibold text-[#16A34A] uppercase tracking-wider">
+              Complete Agronomy Archive
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#202124]">
+              All {articles.length} Riventa Seeds Farming Guides by Crop
+            </h2>
+            <p className="text-sm text-[#4B5563]">
+              Direct links to every published agronomy, seed selection, and crop protection guide
+              in our library.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {groupedAllArticles.map(([groupName, groupArticles]) => (
+              <div
+                key={groupName}
+                className="bg-[#F5F7F5] border border-[#E5E7EB] rounded-2xl p-6 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB]">
+                  <h3 className="font-display text-base font-bold text-[#064E3B]">{groupName}</h3>
+                  <span className="font-mono text-xs text-[#6B7280] tabular-nums">
+                    {groupArticles.length}
+                  </span>
+                </div>
+                <ul className="space-y-2">
+                  {groupArticles.map((art) => (
+                    <li key={art.slug} className="text-xs leading-snug">
+                      <Link
+                        to={`/blogs/${art.slug}`}
+                        className="text-[#374151] hover:text-[#087443] hover:underline transition-colors"
+                      >
+                        {art.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

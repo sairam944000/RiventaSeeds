@@ -5,7 +5,7 @@ import { CROP_MANAGEMENT_GUIDES } from '../data/cropManagement.ts';
 
 export { CANONICAL_SITE_URL };
 
-interface SitemapEntry {
+export interface SitemapEntry {
   path: string;
   changefreq: 'daily' | 'weekly' | 'monthly';
   priority: string;
@@ -21,11 +21,14 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-export function buildSitemapXml(
-  baseUrl: string = CANONICAL_SITE_URL,
+export function normalizeSiteUrl(rawUrl?: string): string {
+  const candidate = (rawUrl || '').trim() || CANONICAL_SITE_URL;
+  return candidate.replace(/\/+$/, '');
+}
+
+export function getSitemapEntries(
   articles: KnowledgeArticle[] = INITIAL_ARTICLES
-): string {
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+): SitemapEntry[] {
   const today = new Date().toISOString().slice(0, 10);
 
   const staticEntries: SitemapEntry[] = [
@@ -71,32 +74,64 @@ export function buildSitemapXml(
   const articleEntries: SitemapEntry[] = articles.map((a) => ({
     path: `/blogs/${a.slug}`,
     changefreq: 'monthly',
-    priority: '0.8',
+    priority: '0.85',
     lastmod: /^\d{4}-\d{2}-\d{2}$/.test(a.publishedAt) ? a.publishedAt : today,
   }));
 
-  const allEntries = [
+  return [
     ...staticEntries,
     ...categoryEntries,
     ...cropManagementEntries,
     ...productEntries,
     ...articleEntries,
   ];
+}
+
+export function buildSitemapXml(
+  baseUrl: string = CANONICAL_SITE_URL,
+  articles: KnowledgeArticle[] = INITIAL_ARTICLES
+): string {
+  const cleanBase = normalizeSiteUrl(baseUrl);
+  const allEntries = getSitemapEntries(articles);
 
   const urlNodes = allEntries
-    .map(
-      (entry) => `  <url>
-    <loc>${escapeXml(`${cleanBase}${entry.path}`)}</loc>
+    .map((entry) => {
+      const loc = entry.path === '/' ? `${cleanBase}/` : `${cleanBase}${entry.path}`;
+      return `  <url>
+    <loc>${escapeXml(loc)}</loc>
     <lastmod>${escapeXml(entry.lastmod)}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>
-  </url>`
-    )
+  </url>`;
+    })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlNodes}
 </urlset>
+`;
+}
+
+export function buildSitemapIndexXml(baseUrl: string = CANONICAL_SITE_URL): string {
+  const cleanBase = normalizeSiteUrl(baseUrl);
+  const today = new Date().toISOString().slice(0, 10);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>${escapeXml(`${cleanBase}/sitemap.xml`)}</loc>
+    <lastmod>${escapeXml(today)}</lastmod>
+  </sitemap>
+</sitemapindex>
+`;
+}
+
+export function buildRobotsTxt(baseUrl: string = CANONICAL_SITE_URL): string {
+  const cleanBase = normalizeSiteUrl(baseUrl);
+  return `User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: ${cleanBase}/sitemap.xml
 `;
 }

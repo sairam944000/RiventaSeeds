@@ -4,7 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
-import { buildSitemapXml, CANONICAL_SITE_URL } from './src/utils/sitemap.ts';
+import { generateStaticSeoArtifacts } from './src/utils/prerender.ts';
+import { CANONICAL_SITE_URL } from './src/utils/sitemap.ts';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -32,7 +33,8 @@ export default defineConfig(() => {
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." still resolve in production builds,
-      // and writes GitHub Pages static fallback (.nojekyll, 404.html) & XML sitemap files.
+      // writes GitHub Pages static fallback (.nojekyll, 404.html), valid XML sitemaps,
+      // and pre-renders static HTML with complete SEO metadata & readable blog content for every route.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -49,17 +51,16 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir)) {
             // Ensure GitHub Pages does not ignore dotfiles or run Jekyll
             fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
-            // Generate valid static XML sitemap so static hosts never return HTML
-            const sitemapXml = buildSitemapXml(process.env.SITE_URL || CANONICAL_SITE_URL);
-            fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
             const publicDir = path.resolve(rootDir, 'public');
-            if (fs.existsSync(publicDir)) {
-              fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
-            }
-            const indexPath = path.join(distDir, 'index.html');
-            if (fs.existsSync(indexPath)) {
-              fs.copyFileSync(indexPath, path.join(distDir, '404.html'));
-            }
+            const stats = generateStaticSeoArtifacts({
+              distDir,
+              publicDir,
+              siteUrl: process.env.SITE_URL || CANONICAL_SITE_URL,
+              basePath: base,
+            });
+            console.log(
+              `[riventa-seo] Generated sitemap.xml (${stats.sitemapUrlCount} URLs) and pre-rendered ${stats.prerenderedCount} static SEO HTML pages.`
+            );
           }
         },
       },

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Phone, ShieldCheck } from 'lucide-react';
-import { SEOHead } from '../components/SEOHead';
+import { SEOHead, getActiveCanonicalOrigin } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { INITIAL_ARTICLES, type KnowledgeArticle } from '../data/articles';
@@ -88,52 +88,68 @@ export function ArticleDetailPage() {
     .map((ps) => PRODUCTS.find((p) => p.slug === ps))
     .filter((p): p is Product => Boolean(p));
 
+  const origin = getActiveCanonicalOrigin().replace(/\/+$/, '');
+  const articleUrl = `${origin}/blogs/${article.slug}`;
+  const wordCount = [
+    article.title,
+    article.excerpt,
+    ...article.sections.map((s) => `${s.heading} ${s.body}`),
+    ...article.keyTakeaways,
+  ]
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   const structuredData = [
     {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: article.title,
       description: article.excerpt,
-      image: `https://www.riventaseeds.com${article.coverImage}`,
+      image: `${origin}${article.coverImage.startsWith('/') ? article.coverImage : `/${article.coverImage}`}`,
       datePublished: article.publishedAt,
       dateModified: article.publishedAt,
+      wordCount,
       keywords: article.keywords?.join(', '),
       articleSection: article.category,
       inLanguage: 'en-IN',
+      isAccessibleForFree: true,
       author: {
         '@type': 'Organization',
         name: article.author,
+        url: `${origin}/`,
       },
       publisher: {
         '@type': 'Organization',
         name: COMPANY_INFO.brandName,
+        url: `${origin}/`,
         logo: {
           '@type': 'ImageObject',
-          url: 'https://www.riventaseeds.com/assets/aistudio/Riventa_Logo_copy-pica__1__74ac49bf.png',
+          url: `${origin}/assets/aistudio/Riventa_Logo_copy-pica__1__74ac49bf.png`,
         },
       },
       citation: (article.references || []).map((ref) => ref.url),
       mainEntityOfPage: {
         '@type': 'WebPage',
-        '@id': `https://www.riventaseeds.com/blogs/${article.slug}`,
+        '@id': articleUrl,
       },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.riventaseeds.com/' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'Blogs',
-          item: 'https://www.riventaseeds.com/blogs',
+          item: `${origin}/blogs`,
         },
         {
           '@type': 'ListItem',
           position: 3,
           name: article.title,
-          item: `https://www.riventaseeds.com/blogs/${article.slug}`,
+          item: articleUrl,
         },
       ],
     },

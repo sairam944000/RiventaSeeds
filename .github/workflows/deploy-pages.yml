@@ -29,40 +29,57 @@ jobs:
         id: pages
         continue-on-error: true
         uses: actions/configure-pages@v5
-      - name: Resolve Vite base path
+      - name: Resolve Vite base path and canonical SITE_URL
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           BASE_PATH=""
+          SITE_URL=""
           if [ "${{ steps.pages.outcome }}" = "success" ]; then
             ORIGIN="${{ steps.pages.outputs.origin }}"
             BASE_PATH="${{ steps.pages.outputs.base_path }}"
             echo "configure-pages succeeded: origin=${ORIGIN} base_path='${BASE_PATH}'"
             if [ -n "$ORIGIN" ] && [[ "$ORIGIN" != *".github.io"* ]]; then
               BASE_PATH="/"
+              SITE_URL="${ORIGIN%/}"
+            elif [ -n "$ORIGIN" ]; then
+              SITE_URL="${ORIGIN%/}${BASE_PATH%/}"
             fi
           else
             # Fallback: inspect GitHub Pages config API to detect custom domains (e.g. next.riventaseeds.com)
-            CNAME_VAL=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+            PAGES_META=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
               "https://api.github.com/repos/${{ github.repository }}/pages" \
               | node -e "
                 try {
                   const d = JSON.parse(require('fs').readFileSync(0,'utf8'));
-                  console.log((d.cname || '').trim());
-                } catch { console.log(''); }
-              " 2>/dev/null || echo "")
+                  console.log([(d.cname || '').trim(), (d.html_url || '').trim()].join('|'));
+                } catch { console.log('|'); }
+              " 2>/dev/null || echo "|")
+            CNAME_VAL="${PAGES_META%%|*}"
+            HTML_URL="${PAGES_META#*|}"
             if [ -n "$CNAME_VAL" ] || [ -f CNAME ] || [ -f public/CNAME ]; then
               BASE_PATH="/"
-              echo "Detected custom domain (${CNAME_VAL:-CNAME file}); using root base path '/'"
+              if [ -n "$HTML_URL" ]; then
+                SITE_URL="${HTML_URL%/}"
+              elif [ -n "$CNAME_VAL" ]; then
+                SITE_URL="https://${CNAME_VAL}"
+              fi
+              echo "Detected custom domain (${CNAME_VAL:-CNAME file}); using root base path '/' and SITE_URL='${SITE_URL}'"
             else
               BASE_PATH="/${{ github.event.repository.name }}"
+              SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
             fi
           fi
           if [ -z "$BASE_PATH" ]; then
             BASE_PATH="/"
           fi
+          if [ -z "$SITE_URL" ]; then
+            SITE_URL="https://www.riventaseeds.com"
+          fi
           echo "Resolved VITE_BASE_PATH=${BASE_PATH}"
+          echo "Resolved SITE_URL=${SITE_URL}"
           echo "VITE_BASE_PATH=${BASE_PATH}" >> "$GITHUB_ENV"
+          echo "SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -74,14 +91,30 @@ jobs:
         env:
           NODE_ENV: production
         run: npm run build
-      - name: Verify built index.html does not reference raw /src/main.tsx
+      - name: Verify built HTML, XML Sitemap, and Pre-rendered Blog Pages
         run: |
           if grep -q "/src/main.tsx" dist/index.html; then
             echo "ERROR: dist/index.html still references /src/main.tsx"
             exit 1
           fi
-          echo "Verified dist/index.html:"
-          grep -E "assets/index-" dist/index.html
+          if [ ! -f dist/sitemap.xml ]; then
+            echo "ERROR: dist/sitemap.xml is missing"
+            exit 1
+          fi
+          if ! head -n 1 dist/sitemap.xml | grep -q '<?xml version="1.0" encoding="UTF-8"?>'; then
+            echo "ERROR: dist/sitemap.xml does not start with XML declaration"
+            exit 1
+          fi
+          if grep -qiE '<!doctype|<html' dist/sitemap.xml; then
+            echo "ERROR: dist/sitemap.xml appears to contain HTML"
+            exit 1
+          fi
+          BLOG_HTML_COUNT=$(find dist/blogs -maxdepth 1 -name '*.html' ! -name 'index.html' | wc -l)
+          echo "Verified dist/sitemap.xml ($(grep -c '<url>' dist/sitemap.xml) URLs) and ${BLOG_HTML_COUNT} pre-rendered blog HTML pages."
+          if [ "$BLOG_HTML_COUNT" -lt 100 ]; then
+            echo "ERROR: Expected at least 100 pre-rendered blog HTML files, found ${BLOG_HTML_COUNT}"
+            exit 1
+          fi
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -6,7 +6,12 @@ import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { INITIAL_ARTICLES, type KnowledgeArticle } from './src/data/articles';
-import { buildSitemapXml, CANONICAL_SITE_URL } from './src/utils/sitemap';
+import {
+  buildRobotsTxt,
+  buildSitemapIndexXml,
+  buildSitemapXml,
+  CANONICAL_SITE_URL,
+} from './src/utils/sitemap';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -559,25 +564,48 @@ app.get('/api/admin/submissions', requireCmsAdmin, (_req, res) => {
 });
 
 // ============================================================================
-// Dynamic XML Sitemap & Robots.txt
+// Dynamic XML Sitemap, Sitemap Index & Robots.txt (Never return HTML for XML!)
 // ============================================================================
-app.get('/sitemap.xml', (req, res) => {
+function resolveRequestSiteUrl(req: Request): string {
   const host = req.get('host') || '';
   const isLocalOrPreview =
     host.includes('localhost') || host.includes('127.0.0.1') || host.includes('.run.app');
-  const baseUrl = (
+  return (
     process.env.SITE_URL ||
     (isLocalOrPreview ? CANONICAL_SITE_URL : `${req.protocol}://${host}`)
-  ).replace(/\/$/, '');
+  ).replace(/\/+$/, '');
+}
 
+app.get(['/sitemap.xml', '/sitemap.xml/'], (req, res) => {
+  const baseUrl = resolveRequestSiteUrl(req);
   const xml = buildSitemapXml(baseUrl, getArticles());
+  res.status(200);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.send(xml);
 });
 
+app.get(['/sitemap_index.xml', '/sitemap-index.xml'], (req, res) => {
+  const baseUrl = resolveRequestSiteUrl(req);
+  const xml = buildSitemapIndexXml(baseUrl);
+  res.status(200);
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+app.get('/robots.txt', (req, res) => {
+  const baseUrl = resolveRequestSiteUrl(req);
+  res.status(200);
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildRobotsTxt(baseUrl));
+});
+
 // ============================================================================
-// Vite Dev Middleware / Production Static Bundle
+// Vite Dev Middleware / Production Static Bundle (with Pre-rendered SEO HTML)
 // ============================================================================
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
@@ -591,9 +619,31 @@ async function startServer() {
     const distIndexHtml = fs
       .readFileSync(path.join(distDir, 'index.html'), 'utf-8')
       .replace(/(src|href)="\.\/assets\//g, '$1="/assets/');
+
     app.use(express.static(distDir, { index: false }));
-    app.get('*', (_req, res) => {
-      res.type('text/html').send(distIndexHtml);
+
+    app.get('*', (req, res) => {
+      // Never return HTML for missing XML/JSON/TXT machine files
+      if (/\.(xml|txt|json)$/i.test(req.path)) {
+        res.status(404).type('text/plain').send('Not Found');
+        return;
+      }
+
+      const cleanPath = req.path.replace(/^\/+/, '').replace(/\/+$/, '');
+      if (cleanPath) {
+        const candidates = [
+          path.resolve(distDir, `${cleanPath}.html`),
+          path.resolve(distDir, cleanPath, 'index.html'),
+        ];
+        for (const candidate of candidates) {
+          if (candidate.startsWith(distDir + path.sep) && fs.existsSync(candidate)) {
+            res.type('text/html; charset=utf-8').sendFile(candidate);
+            return;
+          }
+        }
+      }
+
+      res.type('text/html; charset=utf-8').send(distIndexHtml);
     });
   }
 
