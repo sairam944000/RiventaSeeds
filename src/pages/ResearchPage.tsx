@@ -57,25 +57,25 @@ const TRAIT_EVIDENCE = [
 
 const KRYNOVEX_SHOWCASE = [
   {
-    src: '/assets/products/rs-45.jpg',
+    src: '/assets/products/rs-45.png',
     fallback: MEDIA_ASSETS.heroPaddyDawn,
     name: 'RS-45 Hybrid Paddy',
     to: '/products/hybrid-paddy/rs-45',
   },
   {
-    src: '/assets/products/mx-5075.jpg',
+    src: '/assets/products/mx-5075.png',
     fallback: MEDIA_ASSETS.cropMaize,
     name: 'MX-5075 Hybrid Maize',
     to: '/products/hybrid-maize/mx-5075',
   },
   {
-    src: '/assets/products/vajra-997.jpg',
+    src: '/assets/products/vajra-997.png',
     fallback: MEDIA_ASSETS.cropVegetables,
     name: 'Vajra-997 F1 Tomato',
     to: '/products/vegetables/vajra-997',
   },
   {
-    src: '/assets/products/sweetking.jpg',
+    src: '/assets/products/sweetking.png',
     fallback: MEDIA_ASSETS.cropMaize,
     name: 'Sweetking F1 Sweet Corn',
     to: '/products/sweet-corn/sweetking',

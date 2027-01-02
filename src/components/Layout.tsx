@@ -17,8 +17,10 @@ import { resolveAssetUrl } from '../utils/assetUrl';
 
 const MAIN_NAV = [
   { label: 'About', to: '/about' },
+  { label: 'Crop Guides', to: '/crop-management' },
   { label: 'Research', to: '/research-and-development' },
   { label: 'Farmers', to: '/farmer-support' },
+  { label: 'Blogs', to: '/blogs' },
   { label: 'Contact', to: '/contact' },
 ];
 
@@ -229,6 +231,12 @@ export function Layout({ children }: { children?: ReactNode }) {
 
                           <div className="pt-4 border-t border-[#E5E7EB] space-y-1.5 text-xs">
                             <Link
+                              to="/crop-management"
+                              className="block text-[#087443] hover:text-[#16A34A] font-semibold"
+                            >
+                              Crop Management (Land → Harvest)
+                            </Link>
+                            <Link
                               to="/crop-calendar"
                               className="block text-[#4B5563] hover:text-[#16A34A] font-medium"
                             >
@@ -241,10 +249,10 @@ export function Layout({ children }: { children?: ReactNode }) {
                               Regional State Seed Guide
                             </Link>
                             <Link
-                              to="/knowledge-centre"
+                              to="/blogs"
                               className="block text-[#4B5563] hover:text-[#16A34A] font-medium"
                             >
-                              Agronomy Blog & Guides
+                              Agronomy Blogs (100 Guides)
                             </Link>
                             <Link
                               to="/gallery"
@@ -310,13 +318,14 @@ export function Layout({ children }: { children?: ReactNode }) {
                   { label: 'About Riventa', to: '/about' },
                   { label: 'Founder & Leadership', to: '/leadership' },
                   { label: 'All Seed Products (48)', to: '/products' },
+                  { label: 'Crop Management (Land to Harvest)', to: '/crop-management' },
                   { label: 'Research & Development', to: '/research-and-development' },
                   { label: 'KrynoveX Technology', to: '/krynovex-seed-technology' },
                   { label: 'Kharif & Rabi Crop Calendar', to: '/crop-calendar' },
                   { label: 'Regional State Seed Guide', to: '/seed-guide' },
                   { label: 'Farmer Support', to: '/farmer-support' },
                   { label: 'Field & Pack Gallery', to: '/gallery' },
-                  { label: 'Knowledge Centre & Blog', to: '/knowledge-centre' },
+                  { label: 'Blogs (100 Verified Guides)', to: '/blogs' },
                   { label: 'Careers', to: '/careers' },
                   { label: 'Contact Us', to: '/contact' },
                 ].map((item) => (
@@ -461,6 +470,14 @@ export function Layout({ children }: { children?: ReactNode }) {
                 </li>
                 <li>
                   <Link
+                    to="/crop-management"
+                    className="text-[#9CA3AF] hover:text-white transition-colors"
+                  >
+                    Crop Management Guides
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/crop-calendar"
                     className="text-[#9CA3AF] hover:text-white transition-colors"
                   >
@@ -485,10 +502,10 @@ export function Layout({ children }: { children?: ReactNode }) {
                 </li>
                 <li>
                   <Link
-                    to="/knowledge-centre"
+                    to="/blogs"
                     className="text-[#9CA3AF] hover:text-white transition-colors"
                   >
-                    Agronomy Blog
+                    Blogs (100 Guides)
                   </Link>
                 </li>
                 <li>

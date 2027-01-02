@@ -156,14 +156,26 @@ function getArticles(): KnowledgeArticle[] {
     writeJsonFile('articles.json', INITIAL_ARTICLES);
     return INITIAL_ARTICLES;
   }
-  const existingSlugs = new Set(stored.map((a) => a.slug));
+  const defaultBySlug = new Map(INITIAL_ARTICLES.map((a) => [a.slug, a]));
+  let changed = false;
+  const enrichedStored = stored.map((a) => {
+    const def = defaultBySlug.get(a.slug);
+    if (def && (!a.references || a.references.length === 0) && def.references?.length) {
+      changed = true;
+      return { ...a, references: def.references };
+    }
+    return a;
+  });
+  const existingSlugs = new Set(enrichedStored.map((a) => a.slug));
   const missingDefaults = INITIAL_ARTICLES.filter((a) => !existingSlugs.has(a.slug));
-  if (missingDefaults.length > 0) {
-    const merged = [...stored, ...missingDefaults];
+  if (missingDefaults.length > 0 || changed) {
+    const merged = [...enrichedStored, ...missingDefaults].sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    );
     writeJsonFile('articles.json', merged);
     return merged;
   }
-  return stored;
+  return enrichedStored;
 }
 
 // ============================================================================

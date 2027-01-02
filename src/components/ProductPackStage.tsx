@@ -38,19 +38,24 @@ export function ProductPackStage({
   if (packImage) {
     return (
       <div
-        className={`relative w-full ${heightClass} bg-gradient-to-b from-[#FFFFFF] via-[#F9FBF9] to-[#EFF5F0] flex items-center justify-center overflow-hidden ${className}`}
+        className={`relative w-full ${heightClass} bg-gradient-to-b from-[#FAFCFA] via-[#F4F8F4] to-[#EBF3ED] flex items-center justify-center overflow-hidden ${className}`}
       >
-        {/* Subtle studio floor contact glow */}
+        {/* Subtle studio radial spotlight behind floating transparent pouch */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 w-2/3 h-4 rounded-full bg-[#064E3B]/[0.07] blur-md"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0)_68%)]"
+        />
+        {/* Grounded contact shadow ellipse */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 w-[58%] h-3.5 rounded-full bg-[#064E3B]/[0.14] blur-[7px] transition-all duration-300 group-hover:w-[52%] group-hover:opacity-75"
         />
         <SafeImage
           src={packImage}
           alt={alt}
           title={title}
           loading={eager ? 'eager' : 'lazy'}
-          className="relative z-10 h-full w-auto max-w-[82%] object-contain object-center drop-shadow-[0_14px_22px_rgba(32,33,36,0.14)] transition-transform duration-300 saas-transition group-hover:scale-[1.04] group-hover:-translate-y-0.5"
+          className="relative z-10 h-full w-auto max-w-[84%] object-contain object-center drop-shadow-[0_16px_24px_rgba(6,78,59,0.16)] transition-transform duration-300 saas-transition group-hover:scale-[1.05] group-hover:-translate-y-1.5"
         />
       </div>
     );

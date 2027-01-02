@@ -16,6 +16,7 @@ import { SafeImage } from '../components/SafeImage';
 import { ProductPackStage } from '../components/ProductPackStage';
 import { COMPANY_INFO, MEDIA_ASSETS } from '../data/company';
 import { getCategoryBySlug, getProductBySlugs, getRelatedProducts } from '../data/products';
+import { getCropManagementForProduct } from '../data/cropManagement';
 import { resolveAssetUrl } from '../utils/assetUrl';
 
 export function ProductDetailPage() {
@@ -313,6 +314,34 @@ export function ProductDetailPage() {
                   </p>
                 </div>
               </div>
+
+              {(() => {
+                const guide = getCropManagementForProduct(product);
+                if (!guide) return null;
+                return (
+                  <div className="rounded-2xl bg-[#064E3B] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#86EFAC]">
+                        Verified University &amp; ICAR Package of Practices
+                      </p>
+                      <h3 className="font-display text-lg font-bold text-white">
+                        {guide.cropName}: Land Preparation to Harvest Guide
+                      </h3>
+                      <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+                        Complete 9-stage protocol covering soil prep, seed rate, spacing, NPK
+                        splits, irrigation, weed control, IPM &amp; safe post-harvest storage.
+                      </p>
+                    </div>
+                    <Link
+                      to={`/crop-management/${guide.slug}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-5 py-3 text-sm font-semibold text-[#064E3B] bg-white hover:bg-[#EAF7EE] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Open 9-Stage Guide
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                );
+              })()}
 
               <div className="bg-[#EAF7EE] border border-[#D1E7D8] rounded-xl p-5 space-y-3">
                 <div className="flex items-start gap-3">

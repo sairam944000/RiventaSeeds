@@ -1,4 +1,12 @@
-import { MEDIA_ASSETS } from './company';
+import { MEDIA_ASSETS } from './company.ts';
+import { VERIFIED_REFS, type BlogReference } from './verifiedReferences.ts';
+import { PADDY_BLOGS } from './blogs/paddyBlogs.ts';
+import { MAIZE_JOWAR_FODDER_BLOGS } from './blogs/maizeJowarFodderBlogs.ts';
+import { VEGETABLE_BLOGS_A } from './blogs/vegetableBlogsA.ts';
+import { VEGETABLE_BLOGS_B } from './blogs/vegetableBlogsB.ts';
+import { SEED_SCIENCE_BUSINESS_BLOGS } from './blogs/seedScienceBusinessBlogs.ts';
+
+export type { BlogReference };
 
 export interface KnowledgeArticle {
   id: string;
@@ -23,9 +31,10 @@ export interface KnowledgeArticle {
     body: string;
   }[];
   keyTakeaways: string[];
+  references?: BlogReference[];
 }
 
-export const INITIAL_ARTICLES: KnowledgeArticle[] = [
+const FLAGSHIP_ARTICLES: KnowledgeArticle[] = [
   {
     id: 'art-paddy-duration',
     slug: 'selecting-paddy-duration-kharif-rabi',
@@ -504,3 +513,32 @@ export const INITIAL_ARTICLES: KnowledgeArticle[] = [
     ],
   },
 ];
+
+const FLAGSHIP_REFERENCE_MAP: Record<string, BlogReference[]> = {
+  'art-paddy-duration': [VERIFIED_REFS.icarIirr, VERIFIED_REFS.pjtsau],
+  'art-blast-resistant-paddy': [VERIFIED_REFS.icarNrri, VERIFIED_REFS.pjtsau],
+  'art-rnr-15048-guide': [VERIFIED_REFS.pjtsau, VERIFIED_REFS.icarIirr],
+  'art-maize-standability': [VERIFIED_REFS.icarIimrMaize, VERIFIED_REFS.icarIiss],
+  'art-sweet-corn-guide': [VERIFIED_REFS.icarIimrMaize, VERIFIED_REFS.icarIihr],
+  'art-vegetable-virus-resilience': [VERIFIED_REFS.icarIivr, VERIFIED_REFS.icarIihr],
+  'art-tomato-tylcv-heat': [VERIFIED_REFS.icarIivr, VERIFIED_REFS.icarIihr],
+  'art-bhendi-yvmv-guide': [VERIFIED_REFS.icarIivr, VERIFIED_REFS.daFw],
+  'art-multicut-fodder': [VERIFIED_REFS.icarIgfri, VERIFIED_REFS.icarIimrMillets],
+  'art-hybrid-jowar-dryland': [VERIFIED_REFS.icarIimrMillets, VERIFIED_REFS.icarCrida],
+  'art-seed-quality-verification': [VERIFIED_REFS.daFw, VERIFIED_REFS.faoSeeds],
+  'art-seed-dealership-india': [VERIFIED_REFS.daFw, VERIFIED_REFS.sathiSeednet],
+};
+
+const ENRICHED_FLAGSHIP_ARTICLES: KnowledgeArticle[] = FLAGSHIP_ARTICLES.map((article) => ({
+  ...article,
+  references: article.references ?? FLAGSHIP_REFERENCE_MAP[article.id] ?? [VERIFIED_REFS.daFw],
+}));
+
+export const INITIAL_ARTICLES: KnowledgeArticle[] = [
+  ...ENRICHED_FLAGSHIP_ARTICLES,
+  ...PADDY_BLOGS,
+  ...MAIZE_JOWAR_FODDER_BLOGS,
+  ...VEGETABLE_BLOGS_A,
+  ...VEGETABLE_BLOGS_B,
+  ...SEED_SCIENCE_BUSINESS_BLOGS,
+].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -14,9 +14,11 @@ import {
 import { SEOHead } from '../components/SEOHead';
 import { SafeImage } from '../components/SafeImage';
 import { ProductPackStage } from '../components/ProductPackStage';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { COMPANY_INFO, LEADERSHIP_INFO, MEDIA_ASSETS } from '../data/company';
 import { PRODUCTS, type Product } from '../data/products';
 import { INITIAL_ARTICLES } from '../data/articles';
+import { CROP_MANAGEMENT_GUIDES } from '../data/cropManagement';
 import { resolveAssetUrl } from '../utils/assetUrl';
 
 const FEATURED_VARIETY_SLUGS = [
@@ -176,7 +178,42 @@ export function HomePage() {
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [heroScrollY, setHeroScrollY] = useState(0);
   const galleryRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    let rafId = 0;
+
+    const updateScroll = () => {
+      rafId = 0;
+      const y = window.scrollY || 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
+      if (!prefersReduced) {
+        setHeroScrollY(Math.min(y, 520));
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScroll);
+      }
+    };
+
+    updateScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   // Inline Dealer Enquiry Form State
   const [dealerForm, setDealerForm] = useState({
@@ -300,6 +337,17 @@ export function HomePage() {
         canonicalPath="/"
       />
 
+      {/* Subtle Scroll Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] bg-transparent pointer-events-none"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-[#16A34A] via-[#087443] to-[#4ADE80] transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
       {/* ===================================================================== */}
       {/* SECTION 01: ASYMMETRIC SPLIT-SCREEN HERO                              */}
       {/* ===================================================================== */}
@@ -376,18 +424,24 @@ export function HomePage() {
             <div className="lg:col-span-6">
               <div className="relative lg:pl-4 pb-8 sm:pb-10">
                 {/* Main High-Resolution Field Image */}
-                <div className="relative aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_28px_70px_rgba(32,33,36,0.12)] bg-[#064E3B]">
+                <div
+                  className="relative aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_28px_70px_rgba(32,33,36,0.12)] bg-[#064E3B] will-change-transform"
+                  style={{ transform: `translate3d(0, ${heroScrollY * 0.04}px, 0)` }}
+                >
                   <SafeImage
                     src={MEDIA_ASSETS.heroPaddyDawn}
                     alt="Sunlit Indian paddy fields representing Riventa Seeds agricultural quality"
                     loading="eager"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-tr from-[#064E3B]/55 via-transparent to-transparent" />
                 </div>
 
                 {/* Top-Right Floating Technical Card */}
-                <div className="hidden sm:block absolute -top-4 right-4 bg-white/95 backdrop-blur-md border border-[#E5E7EB] rounded-xl px-4 py-3 shadow-[0_14px_34px_rgba(32,33,36,0.10)]">
+                <div
+                  className="hidden sm:block absolute -top-4 right-4 bg-white/95 backdrop-blur-md border border-[#E5E7EB] rounded-xl px-4 py-3 shadow-[0_14px_34px_rgba(32,33,36,0.10)] will-change-transform"
+                  style={{ transform: `translate3d(0, ${heroScrollY * -0.05}px, 0)` }}
+                >
                   <div className="text-[11px] font-mono font-semibold text-[#087443]">
                     KrynoveX Technology
                   </div>
@@ -400,14 +454,15 @@ export function HomePage() {
                 {express100 && (
                   <Link
                     to={`/products/${express100.categorySlug}/${express100.slug}`}
-                    className="group absolute left-3 sm:-left-4 bottom-0 max-w-[300px] sm:max-w-[330px] bg-white border border-[#E5E7EB] hover:border-[#16A34A] rounded-2xl p-3.5 shadow-[0_20px_50px_rgba(32,33,36,0.14)] flex items-center gap-3.5 transition-all duration-200 saas-transition"
+                    className="group absolute left-3 sm:-left-4 bottom-0 max-w-[300px] sm:max-w-[330px] bg-white/95 backdrop-blur-md border border-[#E5E7EB] hover:border-[#16A34A] rounded-2xl p-3.5 shadow-[0_20px_50px_rgba(32,33,36,0.14)] flex items-center gap-3.5 transition-all duration-200 saas-transition will-change-transform"
+                    style={{ transform: `translate3d(0, ${heroScrollY * -0.07}px, 0)` }}
                   >
-                    <div className="w-16 h-20 rounded-xl bg-[#F5F7F5] border border-[#E5E7EB]/80 p-1.5 flex items-center justify-center shrink-0">
+                    <div className="w-16 h-20 rounded-xl bg-gradient-to-b from-[#FAFCFA] to-[#EAF7EE] p-1.5 flex items-center justify-center shrink-0">
                       <SafeImage
                         src={MEDIA_ASSETS.express100Pack}
                         alt="Riventa Express-100 10 kg Improved Paddy Seed Pouch"
                         loading="eager"
-                        className="h-full w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                        className="h-full w-auto object-contain drop-shadow-[0_8px_14px_rgba(6,78,59,0.2)] transition-transform duration-200 group-hover:scale-105"
                       />
                     </div>
                     <div className="min-w-0 pr-1">
@@ -457,15 +512,20 @@ export function HomePage() {
                 label: 'Evaluation Horizon',
                 detail: 'Multi-season breeding & field validation focus',
               },
-            ].map((stat) => (
-              <div key={stat.label} className="py-8 sm:py-10 px-4 sm:px-7 first:pl-0 last:pr-0">
+            ].map((stat, idx) => (
+              <ScrollReveal
+                key={stat.label}
+                variant="fade-up"
+                delay={idx * 75}
+                className="py-8 sm:py-10 px-4 sm:px-7 first:pl-0 last:pr-0"
+              >
                 <div className="w-7 h-0.5 bg-[#16A34A] mb-4" aria-hidden="true" />
                 <div className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#202124] tracking-tight tabular-nums">
                   {stat.value}
                 </div>
                 <div className="mt-1.5 text-sm font-semibold text-[#202124]">{stat.label}</div>
                 <p className="mt-1 text-xs text-[#6B7280] leading-relaxed">{stat.detail}</p>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -478,7 +538,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
             {/* Left Overlapping Field Photography Composition */}
-            <div className="lg:col-span-6 relative pb-10 sm:pb-12">
+            <ScrollReveal variant="fade-right" className="lg:col-span-6 relative pb-10 sm:pb-12">
               <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#F5F7F5]">
                 <SafeImage
                   src={MEDIA_ASSETS.researchTrials}
@@ -503,10 +563,10 @@ export function HomePage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right Editorial Narrative */}
-            <div className="lg:col-span-6 space-y-6">
+            <ScrollReveal variant="fade-left" delay={100} className="lg:col-span-6 space-y-6">
               <p className="text-sm font-semibold text-[#16A34A]">Who We Are</p>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#202124] leading-[1.1] tracking-tight">
                 Growing With Purpose. Innovating For Agriculture.
@@ -555,7 +615,7 @@ export function HomePage() {
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -565,7 +625,7 @@ export function HomePage() {
       {/* ===================================================================== */}
       <section className="py-24 lg:py-28 bg-[#F5F7F5] border-y border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <ScrollReveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-sm font-semibold text-[#16A34A]">Crop Portfolio</p>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#202124] leading-[1.1] tracking-tight">
@@ -579,9 +639,10 @@ export function HomePage() {
               View full 48-variety catalogue
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </div>
+          </ScrollReveal>
 
           {/* 12-Column Asymmetric Bento Grid — Varied Spans & Light/Dark Contrast */}
+          <ScrollReveal variant="scale-in" delay={60}>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6">
             {/* Tile 1: Large Featured Paddy Tile (7 cols) */}
             <Link
@@ -760,6 +821,7 @@ export function HomePage() {
               </div>
             </Link>
           </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -827,11 +889,11 @@ export function HomePage() {
           {/* Product Grid */}
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-              {filteredProducts.map((product) => (
+              {filteredProducts.map((product, idx) => (
+                <ScrollReveal key={product.slug} variant="fade-up" delay={(idx % 3) * 80}>
                 <Link
-                  key={product.slug}
                   to={`/products/${product.categorySlug}/${product.slug}`}
-                  className="group bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 saas-transition hover:-translate-y-0.5 hover:border-[#16A34A]/60 hover:shadow-[0_18px_36px_rgba(6,78,59,0.08)]"
+                  className="group h-full bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 saas-transition hover:-translate-y-1 hover:border-[#16A34A]/60 hover:shadow-[0_18px_36px_rgba(6,78,59,0.08)]"
                 >
                   <div className="border-b border-[#E5E7EB]/80">
                     <ProductPackStage
@@ -884,6 +946,7 @@ export function HomePage() {
                     </div>
                   </div>
                 </Link>
+                </ScrollReveal>
               ))}
             </div>
           ) : (
@@ -921,7 +984,7 @@ export function HomePage() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-6 space-y-6">
+            <ScrollReveal variant="fade-right" className="lg:col-span-6 space-y-6">
               <p className="text-sm font-semibold text-[#86EFAC]">
                 Research & KrynoveX Seed Technology
               </p>
@@ -954,10 +1017,10 @@ export function HomePage() {
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Layered Lab & Scientific Inspection Visual */}
-            <div className="lg:col-span-6 relative pb-8 sm:pb-10">
+            <ScrollReveal variant="fade-left" delay={100} className="lg:col-span-6 relative pb-8 sm:pb-10">
               <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.32)]">
                 <SafeImage
                   src={MEDIA_ASSETS.seedLab}
@@ -978,13 +1041,13 @@ export function HomePage() {
                   Vegetables.
                 </p>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
 
           {/* Precision 4-Stage Horizontal Research Track (Hairline Divided) */}
           <div className="pt-12 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {COMPANY_INFO.researchFocus.map((stage) => (
-              <div key={stage.number} className="space-y-2.5">
+            {COMPANY_INFO.researchFocus.map((stage, idx) => (
+              <ScrollReveal key={stage.number} variant="fade-up" delay={idx * 80} className="space-y-2.5">
                 <div className="font-mono text-xs font-semibold text-[#86EFAC] tabular-nums">
                   Stage {stage.number}
                 </div>
@@ -992,7 +1055,7 @@ export function HomePage() {
                   {stage.title}
                 </h3>
                 <p className="text-sm text-white/75 leading-relaxed">{stage.detail}</p>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -1036,9 +1099,11 @@ export function HomePage() {
 
             {/* Structured Numbered Right Index */}
             <div className="lg:col-span-7 divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB]">
-              {WHY_RIVENTA_PILLARS.map((pillar) => (
-                <div
+              {WHY_RIVENTA_PILLARS.map((pillar, idx) => (
+                <ScrollReveal
                   key={pillar.number}
+                  variant="fade-up"
+                  delay={idx * 75}
                   className="py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-start"
                 >
                   <div className="sm:col-span-2">
@@ -1059,7 +1124,7 @@ export function HomePage() {
                       {pillar.description}
                     </p>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -1148,7 +1213,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
             {/* Left Farmer Portrait with Floating Direct Support Bar */}
-            <div className="lg:col-span-5 relative">
+            <ScrollReveal variant="fade-right" className="lg:col-span-5 relative">
               <div className="h-full min-h-[380px] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#F5F7F5]">
                 <SafeImage
                   src={MEDIA_ASSETS.farmerPortrait}
@@ -1176,10 +1241,10 @@ export function HomePage() {
                   <Phone className="w-4 h-4" />
                 </a>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right Support Copy + Interactive Quick FAQs */}
-            <div className="lg:col-span-7 flex flex-col justify-center space-y-7">
+            <ScrollReveal variant="fade-left" delay={100} className="lg:col-span-7 flex flex-col justify-center space-y-7">
               <div className="space-y-3">
                 <p className="text-sm font-semibold text-[#16A34A]">Farmer Support</p>
                 <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#202124] leading-[1.1] tracking-tight">
@@ -1232,13 +1297,13 @@ export function HomePage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  to="/knowledge-centre"
+                  to="/crop-management"
                   className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#202124] bg-[#F5F7F5] border border-[#E5E7EB] hover:border-[#202124]/40 rounded-xl transition-colors whitespace-nowrap"
                 >
-                  Knowledge Centre
+                  Crop Management Guides
                 </Link>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -1416,99 +1481,147 @@ export function HomePage() {
       </section>
 
       {/* ===================================================================== */}
-      {/* SECTION 10B: AGRONOMY GUIDES, CROP CALENDAR & KNOWLEDGE CENTRE BLOG   */}
+      {/* SECTION 10B: LAND-TO-HARVEST CROP MANAGEMENT & AGRONOMY BLOGS         */}
       {/* ===================================================================== */}
       <section className="py-20 lg:py-24 bg-white border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <ScrollReveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-sm font-semibold text-[#16A34A]">
-                Agronomy Guides & Knowledge Centre
+                Crop Management Practices &amp; Agronomy Blogs
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#202124] leading-[1.1] tracking-tight">
-                Practical Indian farming guides built for stronger harvests
+                Land preparation to harvest — backed by university &amp; ICAR research
               </h2>
             </div>
-            <Link
-              to="/knowledge-centre"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087443] hover:text-[#16A34A] whitespace-nowrap shrink-0"
-            >
-              Read all {INITIAL_ARTICLES.length} agronomy articles
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+            <div className="flex flex-wrap items-center gap-5 shrink-0">
+              <Link
+                to="/crop-management"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087443] hover:text-[#16A34A] whitespace-nowrap"
+              >
+                All {CROP_MANAGEMENT_GUIDES.length} Crop Playbooks
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/blogs"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4B5563] hover:text-[#16A34A] whitespace-nowrap"
+              >
+                {INITIAL_ARTICLES.length} Agronomy Blogs
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </ScrollReveal>
 
-          {/* 3 Flagship SEO Resource Hub Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* 4 Flagship SEO Resource Hub Cards — Leading with Land-to-Harvest Crop Management */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
+              {
+                tag: 'Land Prep → Harvest',
+                title: 'Complete Crop Management Practices',
+                desc: '9-stage ICAR & university packages of practices for Paddy, Maize, Sweet Corn, Vegetables, Fodder, Jowar & Cotton.',
+                to: '/crop-management',
+                cta: 'Open Crop Playbooks',
+                featured: true,
+              },
               {
                 tag: 'Seasonal Planner',
                 title: 'Kharif, Rabi & Summer Crop Calendar',
-                desc: 'Match sowing windows, maturity durations, and verified Riventa seed varieties across all three Indian agricultural seasons.',
+                desc: 'Match sowing windows, maturity durations, and verified Riventa seed varieties across all three Indian seasons.',
                 to: '/crop-calendar',
                 cta: 'Open Crop Calendar',
+                featured: false,
               },
               {
                 tag: 'Seed Innovation',
                 title: 'KrynoveX Next-Gen Hybrid Technology',
-                desc: 'Explore how KrynoveX powers high-germination Hybrid Paddy, Hybrid Maize, Sweet Corn, and F1 Vegetable hybrids.',
+                desc: 'Explore how KrynoveX powers high-germination Hybrid Paddy, Hybrid Maize, Sweet Corn, and F1 Vegetables.',
                 to: '/krynovex-seed-technology',
                 cta: 'Explore KrynoveX',
+                featured: false,
               },
               {
                 tag: 'State-Wise Fit',
                 title: 'Regional Indian State Seed Guide',
-                desc: 'Discover region-adapted seed recommendations for Telangana, Andhra Pradesh, UP, Bihar, Maharashtra, Karnataka & Punjab.',
+                desc: 'Discover region-adapted seed recommendations for Telangana, AP, UP, Bihar, Maharashtra, Karnataka & Punjab.',
                 to: '/seed-guide',
-                cta: 'View State Seed Guide',
+                cta: 'View State Guide',
+                featured: false,
               },
-            ].map((hub) => (
-              <Link
-                key={hub.to}
-                to={hub.to}
-                className="group bg-[#F5F7F5] border border-[#E5E7EB] hover:border-[#16A34A] rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all hover:bg-[#EAF7EE]/55"
-              >
-                <div className="space-y-2.5">
-                  <div className="text-xs font-mono font-semibold text-[#087443]">{hub.tag}</div>
-                  <h3 className="font-display text-xl font-bold text-[#202124] group-hover:text-[#087443] leading-snug">
-                    {hub.title}
-                  </h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">{hub.desc}</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A34A]">
-                  {hub.cta}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
+            ].map((hub, idx) => (
+              <ScrollReveal key={hub.to} variant="fade-up" delay={idx * 75}>
+                <Link
+                  to={hub.to}
+                  className={`group h-full rounded-2xl p-6 flex flex-col justify-between gap-5 transition-all ${
+                    hub.featured
+                      ? 'bg-[#064E3B] text-white border border-[#064E3B] hover:bg-[#087443] shadow-md'
+                      : 'bg-[#F5F7F5] border border-[#E5E7EB] hover:border-[#16A34A] hover:bg-[#EAF7EE]/55'
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <div
+                      className={`text-xs font-mono font-semibold ${
+                        hub.featured ? 'text-[#86EFAC]' : 'text-[#087443]'
+                      }`}
+                    >
+                      {hub.tag}
+                    </div>
+                    <h3
+                      className={`font-display text-lg font-bold leading-snug ${
+                        hub.featured
+                          ? 'text-white'
+                          : 'text-[#202124] group-hover:text-[#087443]'
+                      }`}
+                    >
+                      {hub.title}
+                    </h3>
+                    <p
+                      className={`text-sm leading-relaxed ${
+                        hub.featured ? 'text-emerald-100/85' : 'text-[#4B5563]'
+                      }`}
+                    >
+                      {hub.desc}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
+                      hub.featured ? 'text-[#86EFAC] group-hover:text-white' : 'text-[#16A34A]'
+                    }`}
+                  >
+                    {hub.cta}
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              </ScrollReveal>
             ))}
           </div>
 
           {/* Latest 4 Agronomy Blog Articles */}
           <div className="pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {INITIAL_ARTICLES.slice(0, 4).map((article) => (
-              <Link
-                key={article.id}
-                to={`/knowledge-centre/${article.slug}`}
-                className="group flex flex-col justify-between gap-3 rounded-xl border border-[#E5E7EB] hover:border-[#16A34A]/70 p-5 bg-white hover:shadow-xs transition-all"
-              >
-                <div className="space-y-2">
-                  <div className="text-[11px] font-medium text-[#6B7280] flex items-center gap-1.5">
-                    <span className="font-semibold text-[#087443]">{article.cropTag}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.readTime}</span>
+            {INITIAL_ARTICLES.slice(0, 4).map((article, idx) => (
+              <ScrollReveal key={article.id} variant="fade-up" delay={idx * 70}>
+                <Link
+                  to={`/blogs/${article.slug}`}
+                  className="group h-full flex flex-col justify-between gap-3 rounded-xl border border-[#E5E7EB] hover:border-[#16A34A]/70 p-5 bg-white hover:shadow-xs transition-all"
+                >
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-medium text-[#6B7280] flex items-center gap-1.5">
+                      <span className="font-semibold text-[#087443]">{article.cropTag}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{article.readTime}</span>
+                    </div>
+                    <h3 className="font-display text-base font-bold text-[#202124] group-hover:text-[#087443] leading-snug line-clamp-3">
+                      {article.title}
+                    </h3>
+                    <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
+                      {article.excerpt}
+                    </p>
                   </div>
-                  <h3 className="font-display text-base font-bold text-[#202124] group-hover:text-[#087443] leading-snug line-clamp-3">
-                    {article.title}
-                  </h3>
-                  <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
-                    {article.excerpt}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] pt-1">
-                  Read guide
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </Link>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] pt-1">
+                    Read guide
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -1528,7 +1641,10 @@ export function HomePage() {
           className="absolute inset-0 bg-gradient-to-r from-[#064E3B]/95 via-[#087443]/88 to-[#064E3B]/95"
         />
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+        <ScrollReveal
+          variant="scale-in"
+          className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6"
+        >
           <p className="text-sm font-semibold text-[#86EFAC]">{COMPANY_INFO.brandName}</p>
           <h2 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-tight text-white">
             Let’s Grow A Better Tomorrow.
@@ -1552,7 +1668,7 @@ export function HomePage() {
               Contact Riventa
             </Link>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </>
   );

@@ -5,7 +5,7 @@
  * static deployments (GitHub Pages project URLs like /RiventaSeeds/).
  */
 function getConfiguredBaseUrl(): string {
-  const base = import.meta.env.BASE_URL || '/';
+  const base = import.meta.env?.BASE_URL || '/';
   if (base === './' || base === '.') {
     return './';
   }

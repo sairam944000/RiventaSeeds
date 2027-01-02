@@ -1,6 +1,7 @@
 import { INITIAL_ARTICLES, type KnowledgeArticle } from '../data/articles.ts';
 import { CANONICAL_SITE_URL } from '../data/company.ts';
 import { CROP_CATEGORIES, PRODUCTS } from '../data/products.ts';
+import { CROP_MANAGEMENT_GUIDES } from '../data/cropManagement.ts';
 
 export { CANONICAL_SITE_URL };
 
@@ -30,7 +31,9 @@ export function buildSitemapXml(
   const staticEntries: SitemapEntry[] = [
     { path: '/', changefreq: 'weekly', priority: '1.0', lastmod: today },
     { path: '/products', changefreq: 'weekly', priority: '0.95', lastmod: today },
-    { path: '/knowledge-centre', changefreq: 'weekly', priority: '0.9', lastmod: today },
+    { path: '/crop-management', changefreq: 'weekly', priority: '0.95', lastmod: today },
+    { path: '/blogs', changefreq: 'daily', priority: '0.95', lastmod: today },
+    { path: '/knowledge-centre', changefreq: 'weekly', priority: '0.85', lastmod: today },
     { path: '/crop-calendar', changefreq: 'monthly', priority: '0.9', lastmod: today },
     { path: '/krynovex-seed-technology', changefreq: 'monthly', priority: '0.9', lastmod: today },
     { path: '/seed-guide', changefreq: 'monthly', priority: '0.9', lastmod: today },
@@ -58,8 +61,15 @@ export function buildSitemapXml(
     lastmod: today,
   }));
 
+  const cropManagementEntries: SitemapEntry[] = CROP_MANAGEMENT_GUIDES.map((g) => ({
+    path: `/crop-management/${g.slug}`,
+    changefreq: 'monthly',
+    priority: '0.9',
+    lastmod: today,
+  }));
+
   const articleEntries: SitemapEntry[] = articles.map((a) => ({
-    path: `/knowledge-centre/${a.slug}`,
+    path: `/blogs/${a.slug}`,
     changefreq: 'monthly',
     priority: '0.8',
     lastmod: /^\d{4}-\d{2}-\d{2}$/.test(a.publishedAt) ? a.publishedAt : today,
@@ -68,6 +78,7 @@ export function buildSitemapXml(
   const allEntries = [
     ...staticEntries,
     ...categoryEntries,
+    ...cropManagementEntries,
     ...productEntries,
     ...articleEntries,
   ];
