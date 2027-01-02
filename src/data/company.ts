@@ -25,24 +25,12 @@ export const LEADERSHIP_INFO = {
     honorificName: 'Mr. Bollipally Sai Ram Reddy',
     role: 'Founder & Chief Executive Officer',
     organization: 'Riventa Seeds · Hyderabad, India',
-    foundedYear: '2025',
     initials: 'SR',
-    education: [
-      {
-        degree: 'B.Sc. in Agriculture',
-        institution: 'College of Agriculture, Baramati',
-      },
-      {
-        degree: 'Master of Business Administration (MBA)',
-        institution: 'ICFAI Business School (IBS), Hyderabad',
-      },
-    ],
-    priorExperience: 'Key Account Manager, MakeMyTrip',
     quote:
       'Indian farmers deserve the same scientific rigor, transparent data, and commercial reliability that define the world’s leading agricultural institutions. Every seed pack carrying the Riventa name is a commitment to the season ahead.',
     bioParagraphs: [
-      'Mr. Bollipally Sai Ram Reddy founded Riventa Seeds in 2025 to build a modern, research-focused Indian seed enterprise uniting formal agricultural science training with structured corporate business management.',
-      'Trained in agronomy and crop science at the College of Agriculture, Baramati (B.Sc. Agriculture) and business strategy at ICFAI Business School (IBS), Hyderabad (MBA), he previously managed strategic enterprise accounts as a Key Account Manager at MakeMyTrip before dedicating his leadership to building a modern, research-backed Indian seed enterprise.',
+      'Mr. Bollipally Sai Ram Reddy founded Riventa Seeds in Hyderabad to build a modern, research-focused Indian seed enterprise uniting practical agronomic discipline with structured corporate execution.',
+      'Dedicated to advancing dependable seed genetics for Indian agriculture, he leads Riventa Seeds with a clear focus on field-tested performance, grower profitability, and long-term channel reliability.',
       'Under his direction, Riventa Seeds prioritizes verifiable variety performance, KrynoveX hybrid seed technology, transparent dealer partnerships, and accessible field guidance tailored to India’s diverse Kharif and Rabi agro-climatic zones.',
     ],
     principles: [

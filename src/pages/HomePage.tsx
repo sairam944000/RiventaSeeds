@@ -575,9 +575,9 @@ export function HomePage() {
                 <strong className="font-semibold text-[#202124]">
                   {COMPANY_INFO.brandName}
                 </strong>{' '}
-                was established in {founder.foundedYear} by{' '}
+                was founded by{' '}
                 <strong className="font-semibold text-[#202124]">{founder.honorificName}</strong> in
-                Hyderabad, Telangana. We unite formal Indian agricultural science with disciplined
+                Hyderabad, Telangana. We unite research-backed agricultural science with disciplined
                 enterprise execution so growers and regional dealers receive dependable, verified
                 seed genetics every season.
               </p>
@@ -593,8 +593,8 @@ export function HomePage() {
                 <div>
                   <div className="text-xs font-semibold text-[#087443]">Executive Leadership</div>
                   <p className="mt-1.5 text-sm text-[#4B5563] leading-relaxed">
-                    Led by {founder.honorificName} (B.Sc. Agriculture, Baramati; MBA, IBS Hyderabad)
-                    from our Hyderabad headquarters.
+                    Led by {founder.honorificName} from our Hyderabad headquarters, guiding seed
+                    research and nationwide partner growth.
                   </p>
                 </div>
               </div>

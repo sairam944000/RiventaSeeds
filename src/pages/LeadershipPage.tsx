@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, GraduationCap, Briefcase, Building2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Building2, ShieldCheck } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
@@ -18,10 +18,6 @@ export function LeadershipPage() {
       '@type': 'Organization',
       name: COMPANY_INFO.brandName,
     },
-    alumniOf: founder.education.map((edu) => ({
-      '@type': 'CollegeOrUniversity',
-      name: edu.institution,
-    })),
   };
 
   return (
@@ -63,9 +59,9 @@ export function LeadershipPage() {
               Leadership anchored in agricultural science and disciplined governance
             </h1>
             <p className="text-base sm:text-lg text-white/80 leading-relaxed max-w-2xl">
-              Riventa Seeds brings together formal Indian agronomic education, enterprise account
-              stewardship, and institutional commitment to serve farmers and distribution partners
-              for the long term.
+              Riventa Seeds brings together agricultural science, research-backed seed development,
+              and institutional commitment to serve farmers and distribution partners for the long
+              term.
             </p>
           </div>
         </div>
@@ -86,42 +82,13 @@ export function LeadershipPage() {
                   />
                 </div>
 
-                <div className="p-7 space-y-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-[#4ADE80]">{founder.role}</p>
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
-                        {founder.honorificName}
-                      </h2>
-                      <p className="text-xs text-[#D1D5DB] mt-1">{founder.organization}</p>
-                    </div>
-                    <span className="font-mono text-xs text-[#86EFAC] tabular-nums shrink-0">
-                      Est. {founder.foundedYear}
-                    </span>
-                  </div>
-
-                  <div className="pt-5 border-t border-white/10 space-y-4 text-sm">
-                    <div className="flex items-start gap-3">
-                      <GraduationCap className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5" />
-                      <div className="space-y-2">
-                        {founder.education.map((edu) => (
-                          <div key={edu.degree}>
-                            <div className="font-medium text-white">{edu.degree}</div>
-                            <div className="text-xs text-[#9CA3AF]">{edu.institution}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 pt-3 border-t border-white/10">
-                      <Briefcase className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5" />
-                      <div>
-                        <div className="text-xs text-[#9CA3AF]">Prior Corporate Experience</div>
-                        <div className="font-medium text-white mt-0.5">
-                          {founder.priorExperience}
-                        </div>
-                      </div>
-                    </div>
+                <div className="p-7">
+                  <div>
+                    <p className="text-xs font-semibold text-[#4ADE80]">{founder.role}</p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                      {founder.honorificName}
+                    </h2>
+                    <p className="text-xs text-[#D1D5DB] mt-1">{founder.organization}</p>
                   </div>
                 </div>
               </div>

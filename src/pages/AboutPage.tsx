@@ -4,8 +4,6 @@ import {
   MapPin,
   Phone,
   Mail,
-  GraduationCap,
-  Briefcase,
   Building2,
 } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
@@ -46,7 +44,7 @@ export function AboutPage() {
                   {COMPANY_INFO.brandName}
                 </strong>{' '}
                 is an Indian agricultural seed enterprise headquartered in Hyderabad, Telangana.
-                Founded in {founder.foundedYear} by{' '}
+                Founded by{' '}
                 <strong className="font-semibold text-[#202124]">{founder.honorificName}</strong>{' '}
                 and guided by our commitment—<em>{COMPANY_INFO.tagline}</em>—we deliver verified
                 seed genetics and dependable field support across India.
@@ -77,14 +75,14 @@ export function AboutPage() {
               Meet {founder.honorificName}
             </h2>
             <p className="text-base text-[#374151]">
-              Uniting formal Indian agricultural science education with structured corporate
-              management to build a transparent, farmer-first seed enterprise.
+              Dedicated to research-backed seed genetics and disciplined corporate execution to
+              build a transparent, farmer-first seed enterprise.
             </p>
           </div>
 
           <div className="bg-white border border-[#D1E7D8] rounded-2xl p-6 sm:p-10 shadow-[0_20px_50px_rgba(6,78,59,0.08)]">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              {/* LEFT: REAL PORTRAIT PHOTO + CREDENTIALS */}
+              {/* LEFT: REAL PORTRAIT PHOTO */}
               <div className="lg:col-span-5 space-y-6">
                 <div className="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#202124] text-white">
                   <div className="aspect-[4/4.3] w-full overflow-hidden bg-[#F5F7F5]">
@@ -95,37 +93,13 @@ export function AboutPage() {
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
-                  <div className="p-6 space-y-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-semibold text-[#4ADE80]">{founder.role}</p>
-                        <h3 className="font-display text-2xl font-bold text-white mt-0.5">
-                          {founder.honorificName}
-                        </h3>
-                        <p className="text-xs text-[#D1D5DB] mt-0.5">{founder.organization}</p>
-                      </div>
-                      <span className="font-mono text-xs text-[#86EFAC] tabular-nums shrink-0">
-                        Est. {founder.foundedYear}
-                      </span>
-                    </div>
-
-                    <div className="pt-4 border-t border-white/10 space-y-3 text-xs text-white/85">
-                      {founder.education.map((edu) => (
-                        <div key={edu.degree} className="flex items-start gap-2.5">
-                          <GraduationCap className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5" />
-                          <div>
-                            <div className="font-semibold text-white">{edu.degree}</div>
-                            <div className="text-[#9CA3AF]">{edu.institution}</div>
-                          </div>
-                        </div>
-                      ))}
-                      <div className="flex items-start gap-2.5 pt-2 border-t border-white/10">
-                        <Briefcase className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5" />
-                        <div>
-                          <div className="font-semibold text-white">Prior Corporate Experience</div>
-                          <div className="text-[#9CA3AF]">{founder.priorExperience}</div>
-                        </div>
-                      </div>
+                  <div className="p-6">
+                    <div>
+                      <p className="text-xs font-semibold text-[#4ADE80]">{founder.role}</p>
+                      <h3 className="font-display text-2xl font-bold text-white mt-0.5">
+                        {founder.honorificName}
+                      </h3>
+                      <p className="text-xs text-[#D1D5DB] mt-0.5">{founder.organization}</p>
                     </div>
                   </div>
                 </div>
