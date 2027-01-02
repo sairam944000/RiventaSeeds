@@ -30,11 +30,36 @@ jobs:
         continue-on-error: true
         uses: actions/configure-pages@v5
       - name: Resolve Vite base path
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          BASE_PATH=""
           if [ "${{ steps.pages.outcome }}" = "success" ]; then
+            ORIGIN="${{ steps.pages.outputs.origin }}"
             BASE_PATH="${{ steps.pages.outputs.base_path }}"
+            echo "configure-pages succeeded: origin=${ORIGIN} base_path='${BASE_PATH}'"
+            if [ -n "$ORIGIN" ] && [[ "$ORIGIN" != *".github.io"* ]]; then
+              BASE_PATH="/"
+            fi
           else
-            BASE_PATH="/${{ github.event.repository.name }}"
+            # Fallback: inspect GitHub Pages config API to detect custom domains (e.g. next.riventaseeds.com)
+            CNAME_VAL=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/${{ github.repository }}/pages" \
+              | node -e "
+                try {
+                  const d = JSON.parse(require('fs').readFileSync(0,'utf8'));
+                  console.log((d.cname || '').trim());
+                } catch { console.log(''); }
+              " 2>/dev/null || echo "")
+            if [ -n "$CNAME_VAL" ] || [ -f CNAME ] || [ -f public/CNAME ]; then
+              BASE_PATH="/"
+              echo "Detected custom domain (${CNAME_VAL:-CNAME file}); using root base path '/'"
+            else
+              BASE_PATH="/${{ github.event.repository.name }}"
+            fi
+          fi
+          if [ -z "$BASE_PATH" ]; then
+            BASE_PATH="/"
           fi
           echo "Resolved VITE_BASE_PATH=${BASE_PATH}"
           echo "VITE_BASE_PATH=${BASE_PATH}" >> "$GITHUB_ENV"
